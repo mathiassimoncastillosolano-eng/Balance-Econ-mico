@@ -1,4 +1,4 @@
-import { SESSION_EXPIRED_EVENT } from '@/services/http/client'
+import { SESSION_EXPIRED_EVENT, warmUpBackend } from '@/services/http/client'
 import { useAuthStore } from '@/stores/authStore'
 import { useDataStore } from '@/stores/dataStore'
 import { useSettingsStore } from '@/stores/settingsStore'
@@ -19,5 +19,8 @@ export async function initializeApp(): Promise<void> {
   void import('@/features/auth/LoginPage')
   void import('@/features/dashboard/DashboardPage')
   void import('@/features/movimientos/MovementFormModal')
+  // Con backend real (p. ej. Render en plan gratuito, que se duerme por inactividad) se comprueba
+  // el health check al entrar; mientras responde, el loader permanece visible.
+  await warmUpBackend()
   await useAuthStore.getState().restore()
 }

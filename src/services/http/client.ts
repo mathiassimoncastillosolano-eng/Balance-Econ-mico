@@ -61,3 +61,25 @@ export async function request<T>(method: string, path: string, body?: unknown): 
 export async function requestText(method: string, path: string): Promise<string> {
   return (await send(method, path)).text()
 }
+
+/**
+ * Despierta el backend antes de usarlo: consulta `/healthz` (el health check de Render) hasta que
+ * responda OK. Un servicio dormido tarda en arrancar, así que se reintenta con pausa corta en lugar
+ * de lanzar la primera petición real y esperar a ciegas. Nunca lanza: tras `maxWaitMs` devuelve
+ * `false` y la app continúa (las peticiones posteriores mostrarán su propio error si sigue caído).
+ */
+export async function warmUpBackend(maxWaitMs = 120_000): Promise<boolean> {
+  if (!API_URL) return true
+  const deadline = Date.now() + maxWaitMs
+  while (Date.now() < deadline) {
+    const ctrl = new AbortController()
+    const timer = window.setTimeout(() => ctrl.abort(), 12_000)
+    try {
+      const res = await fetch(`${API_URL}/healthz`, { cache: 'no-store', signal: ctrl.signal })
+      if (res.ok) return true
+    } catch { /* dormido o arrancando: se reintenta */ }
+    finally { window.clearTimeout(timer) }
+    await new Promise((r) => setTimeout(r, 2_000))
+  }
+  return false
+}
