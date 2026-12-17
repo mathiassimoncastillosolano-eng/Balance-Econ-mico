@@ -1,91 +1,105 @@
+/* Hallmark · shape: app screen · genre: modern-minimal · theme: Dose (deal 1/3, seed personal-finance-app-record-c971·1b191c0c·2026-12-17·r0) · redesign: full
+ * nav: light sidebar, hairline edge · signature: the week as plastic compartments · states: loading, empty, error, full · dose: white
+ * axes: light/grotesk-sans/chromatic-green · posture: committed · modes: light+dark · contrast: pass · v2.0.0 */
+/* Hallmark · pre-emit critique: P4 H4 E4 S4 R4 V4 · weakest: the login scene, rebuilt as plastic compartments rather than a dashboard mock */
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
-/* ───────────────────────── MONIQ · Design tokens ─────────────────────────
-   Los colores se definen como canales RGB para soportar opacidad en Tailwind. */
+/* Tokens como canales RGB para soportar opacidad en Tailwind. */
 :root {
-  /* Neutros cálidos «papel»: evitan el gris azulado típico de plantillas. */
-  --canvas: 242 240 234;
-  --surface: 252 251 248;
-  --surface-2: 247 245 240;
-  --surface-3: 237 234 226;
-  --line: 224 220 210;
-  --line-strong: 205 200 188;
-  --ink: 27 26 24;
-  --ink-2: 90 86 78;
-  --ink-3: 135 130 120;
-  --navy: 20 18 15;
-  --income: 4 130 96;
-  --income-soft: 222 241 232;
-  --expense: 205 66 56;
-  --expense-soft: 251 232 226;
-  --warn: 176 100 8;
-  --warn-soft: 250 238 212;
-  --shadow: 40 30 10;
+  /* Plástico tintado (compartimentos); nunca señal de estado. */
+  --color-plastic-1: oklch(85% 0.052 22); --color-plastic-2: oklch(87.5% 0.058 64); --color-plastic-3: oklch(91.5% 0.064 98); --color-plastic-4: oklch(86.5% 0.075 160);
+  --color-plastic-5: oklch(87% 0.048 210); --color-plastic-6: oklch(84% 0.045 270); --color-plastic-7: oklch(84% 0.048 322);
+  --color-glint: oklch(100% 0 0);
+  --font-outlier: 'DM Mono', ui-monospace, monospace;
+}
+
+:root, .theme-light {
+  /* Papel cálido, tinta verde-negra y una sola señal cromática (tema Dose). */
+  --canvas: 250 247 239;
+  --surface: 254 253 248;
+  --surface-2: 241 244 232;
+  --surface-3: 227 235 219;
+  --line: 211 218 205;
+  --line-strong: 182 194 179;
+  --ink: 12 28 22;
+  --ink-2: 46 59 54;
+  --ink-3: 79 95 87;
+  --navy: 5 16 12;
+  --income: 0 101 56;
+  --income-soft: 217 245 225;
+  --expense: 182 50 45;
+  --expense-soft: 255 230 226;
+  --warn: 138 86 0;
+  --warn-soft: 253 237 201;
+  --shadow: 31 51 42;
   color-scheme: light;
 }
 
 .dark {
-  /* Grafito neutro: negros y grises, sin tintes marrones ni cremas. */
-  --canvas: 9 9 11;
-  --surface: 19 20 23;
-  --surface-2: 25 26 30;
-  --surface-3: 34 35 40;
-  --line: 41 43 49;
-  --line-strong: 62 64 72;
-  --ink: 238 240 244;
-  --ink-2: 165 169 180;
-  --ink-3: 117 121 132;
-  --navy: 0 0 0;
-  --income: 62 207 158;
-  --income-soft: 12 44 38;
-  --expense: 255 122 108;
-  --expense-soft: 58 26 28;
-  --warn: 244 180 70;
-  --warn-soft: 52 42 18;
+  /* Re-derivado, no invertido: grafito verdoso, la elevación es luminosidad. */
+  --canvas: 6 10 9;
+  --surface: 14 19 17;
+  --surface-2: 21 27 25;
+  --surface-3: 30 37 34;
+  --line: 41 48 45;
+  --line-strong: 66 74 71;
+  --ink: 230 237 233;
+  --ink-2: 170 180 175;
+  --ink-3: 133 143 138;
+  --navy: 1 2 2;
+  --income: 86 210 152;
+  --income-soft: 11 46 30;
+  --expense: 250 136 125;
+  --expense-soft: 59 28 25;
+  --warn: 230 181 93;
+  --warn-soft: 54 38 7;
   --shadow: 0 0 0;
   color-scheme: dark;
 }
 
-/* ── Colores de acento (ajuste «accent») ──
-   brand/soft/ink: color de marca en superficies · deep/deep-2: barra lateral y portada ·
-   on-deep: color de realce sobre fondos profundos. */
 :root, [data-accent='azul'] {
-  --brand: 47 107 255; --brand-soft: 230 237 255; --brand-ink: 29 70 200;
-  --deep: 12 24 54; --deep-2: 8 17 40; --on-deep: 128 172 255;
+  --brand: 42 102 219; --brand-soft: 224 238 255; --brand-ink: 29 78 173;
+  --deep: 18 26 43; --deep-2: 9 16 30; --on-deep: 153 196 255;
 }
 .dark, .dark[data-accent='azul'] {
-  --brand: 92 142 255; --brand-soft: 24 38 84; --brand-ink: 154 188 255;
+  --brand: 84 134 228; --brand-soft: 25 38 63; --brand-ink: 161 197 255;
+  --deep: 21 27 37; --deep-2: 14 19 27; --on-deep: 153 196 255;
 }
 [data-accent='bosque'] {
-  --brand: 46 125 74; --brand-soft: 224 240 229; --brand-ink: 28 94 52;
-  --deep: 14 36 26; --deep-2: 9 25 18; --on-deep: 150 214 150;
+  --brand: 0 121 72; --brand-soft: 218 245 229; --brand-ink: 0 92 53;
+  --deep: 10 32 21; --deep-2: 4 20 12; --on-deep: 120 220 169;
 }
-.dark[data-accent='bosque'] { --brand: 96 190 124; --brand-soft: 18 50 32; --brand-ink: 160 222 176; }
+.dark[data-accent='bosque'] {
+  --brand: 59 144 104; --brand-soft: 11 46 30; --brand-ink: 136 216 174;
+  --deep: 17 30 23; --deep-2: 12 21 16; --on-deep: 120 220 169;
+}
 [data-accent='violeta'] {
-  --brand: 112 78 236; --brand-soft: 237 232 255; --brand-ink: 82 52 190;
-  --deep: 28 20 58; --deep-2: 19 13 41; --on-deep: 196 176 255;
+  --brand: 117 68 205; --brand-soft: 238 233 255; --brand-ink: 90 49 161;
+  --deep: 28 23 41; --deep-2: 17 14 28; --on-deep: 202 180 255;
 }
-.dark[data-accent='violeta'] { --brand: 160 134 255; --brand-soft: 38 28 84; --brand-ink: 202 188 255; }
+.dark[data-accent='violeta'] {
+  --brand: 140 107 216; --brand-soft: 40 33 60; --brand-ink: 200 183 255;
+  --deep: 27 25 36; --deep-2: 19 17 26; --on-deep: 202 180 255;
+}
 [data-accent='cobre'] {
-  --brand: 190 88 28; --brand-soft: 251 236 224; --brand-ink: 142 58 10;
-  --deep: 46 26 14; --deep-2: 32 18 9; --on-deep: 246 176 118;
+  --brand: 184 82 7; --brand-soft: 255 230 217; --brand-ink: 145 63 1;
+  --deep: 40 21 12; --deep-2: 27 12 5; --on-deep: 255 172 126;
 }
-.dark[data-accent='cobre'] { --brand: 238 142 78; --brand-soft: 64 34 14; --brand-ink: 255 190 142; }
-
-/* Barra lateral y portadas en grafito en modo oscuro (el acento solo aporta el realce). */
-.dark[data-accent] { --deep: 17 18 22; --deep-2: 11 12 15; }
+.dark[data-accent='cobre'] {
+  --brand: 202 119 74; --brand-soft: 58 30 15; --brand-ink: 250 177 139;
+  --deep: 35 24 18; --deep-2: 25 16 12; --on-deep: 255 172 126;
+}
 
 @layer base {
   * { @apply border-line; }
-  html { -webkit-text-size-adjust: 100%; }
+  html { -webkit-text-size-adjust: 100%; overflow-x: clip; }
   body {
     @apply bg-canvas font-sans text-ink antialiased;
-    font-feature-settings: 'ss01';
-    overflow-x: hidden;
+    overflow-x: clip;
   }
-  h1, h2, h3, h4 { @apply font-display tracking-[-0.015em]; font-weight: 600; }
+  h1, h2, h3, h4 { @apply font-display tracking-[-0.03em]; font-weight: 700; text-wrap: balance; }
   ::selection { background: rgb(var(--brand) / 0.25); }
   :focus-visible { outline: 2px solid rgb(var(--brand)); outline-offset: 2px; border-radius: 8px; }
   input, select, textarea, button { font: inherit; }
@@ -98,14 +112,17 @@
 
 @layer components {
   .panel { @apply rounded-2xl border border-line bg-surface shadow-soft; }
-  .font-display.font-extrabold, .font-display.font-bold { font-weight: 600; }
+  .font-display.font-extrabold, .font-display.font-bold { font-weight: 700; }
   .num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
-  .eyebrow { @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-3; }
-  .eyebrow::before { content: ''; width: 14px; height: 1px; background: currentColor; opacity: .55; }
+  /* Cifras grandes en la fuente de títulos: proporcionales, no de máquina de escribir. */
+  .font-display.num, .font-display .num { font-variant-numeric: lining-nums proportional-nums; font-feature-settings: 'pnum'; }
+  /* Etiqueta de sección: cuerpo, una talla menor, sin mayúsculas ni tracking. */
+  .eyebrow { @apply text-[13px] font-medium text-ink-3; }
+  .mono { font-family: var(--font-outlier); font-variant-numeric: tabular-nums; }
   /* Regla doble de libro contable bajo los totales */
   .rule-double { border-bottom: 3px double rgb(var(--line-strong)); }
-  /* Papel pautado para portadas oscuras */
-  .ledger-lines { background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgb(255 255 255 / .05) 31px 32px); }
+  /* Papel pautado para la portada oscura */
+  .ledger-lines { background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgb(var(--on-deep) / .07) 31px 32px); }
   .skeleton { @apply relative overflow-hidden rounded-lg bg-surface-3; }
   .skeleton::after {
     content: ''; position: absolute; inset: 0; transform: translateX(-100%);
@@ -120,6 +137,12 @@
   .page-reveal > * > *:nth-child(4) { animation-delay: 210ms; }
   .page-reveal > * > *:nth-child(5) { animation-delay: 280ms; }
   .page-reveal > * > *:nth-child(n+6) { animation-delay: 350ms; }
+  /* Compartimento de plástico: tinte pálido, brillo en el borde superior y sombra interior al pie. */
+  .plastic { --g: var(--color-glint); position: relative; background: linear-gradient(color-mix(in oklab, var(--g) 32%, transparent), transparent 18%), color-mix(in oklab, var(--t) 70%, transparent); box-shadow: inset 0 1.5px 0 var(--g), inset 0 -24px 36px -28px color-mix(in oklab, var(--t) 45%, rgb(var(--ink))); }
+  .dark .plastic { --g: rgb(var(--ink) / .5); background: linear-gradient(color-mix(in oklab, var(--g) 22%, transparent), transparent 18%), color-mix(in oklab, var(--t) 34%, rgb(var(--surface))); }
+  /* Barra lateral teñida con el acento activo: más luz arriba, se funde hacia abajo. */
+  .sidebar-tint { background: linear-gradient(180deg, color-mix(in oklab, rgb(var(--brand)) 13%, rgb(var(--surface))), color-mix(in oklab, rgb(var(--brand)) 5%, rgb(var(--surface))) 72%); border-color: rgb(var(--brand) / .18); }
+  .dark .sidebar-tint { background: linear-gradient(180deg, color-mix(in oklab, rgb(var(--brand)) 18%, rgb(var(--surface))), color-mix(in oklab, rgb(var(--brand)) 7%, rgb(var(--surface))) 72%); border-color: rgb(var(--brand) / .22); }
   .scroll-x { overflow-x: auto; scrollbar-width: thin; }
 }
 
@@ -131,12 +154,12 @@
 .recharts-surface:focus { outline: none; }
 
 /* ───────────── Modales (Radix Dialog) ───────────── */
-.modal-overlay { position: fixed; inset: 0; z-index: 60; background: rgb(var(--navy) / 0.55); backdrop-filter: blur(6px); }
+.modal-overlay { position: fixed; inset: 0; z-index: 60; background: rgb(var(--navy) / 0.6); }
 .modal-overlay[data-state='open'] { animation: overlay-in .2s ease-out both; }
 .modal-overlay[data-state='closed'] { animation: overlay-out .16s ease-in both; }
 .modal-content {
   position: fixed; z-index: 61; display: flex; flex-direction: column; background: rgb(var(--surface));
-  border: 1px solid rgb(var(--line)); box-shadow: 0 30px 80px -20px rgb(0 0 0 / .45);
+  box-shadow: 0 0 0 1px rgb(var(--line)), 0 30px 80px -24px rgb(var(--shadow) / .45);
   left: 0; right: 0; bottom: 0; max-height: 92dvh; border-radius: 24px 24px 0 0; width: 100%;
 }
 .modal-content[data-state='open'] { animation: sheet-in .28s cubic-bezier(.2,.8,.2,1) both; }

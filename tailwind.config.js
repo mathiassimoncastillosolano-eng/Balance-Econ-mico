@@ -32,7 +32,8 @@ export default {
       },
       fontFamily: {
         sans: ['"Instrument Sans Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
-        display: ['"Fraunces Variable"', 'ui-serif', 'Georgia', 'serif'],
+        display: ['"Schibsted Grotesk Variable"', 'ui-sans-serif', 'system-ui', 'sans-serif'],
+        mono: ['"DM Mono"', 'ui-monospace', 'monospace'],
       },
       borderRadius: { xl: '10px', '2xl': '14px', '3xl': '18px' },
       boxShadow: {

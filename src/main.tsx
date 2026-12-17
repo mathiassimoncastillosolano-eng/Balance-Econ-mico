@@ -1,5 +1,7 @@
 import '@fontsource-variable/instrument-sans'
-import '@fontsource-variable/fraunces'
+import '@fontsource-variable/schibsted-grotesk'
+import '@fontsource/dm-mono/400.css'
+import '@fontsource/dm-mono/500.css'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppProviders } from '@/app/providers/AppProviders'
