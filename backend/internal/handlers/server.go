@@ -23,13 +23,19 @@ type Server struct {
 	mail   *mailer.Mailer
 	global *httpx.Limiter
 	authRL *httpx.Limiter
-	dummy  string // hash bcrypt falso para igualar tiempos cuando el correo no existe
+	google auth.GoogleVerifier // nil si GOOGLE_CLIENT_ID no está configurada
+	dummy  string              // hash bcrypt falso para igualar tiempos cuando el correo no existe
 }
 
 func New(cfg config.Config, st *store.Store, am *auth.Manager, ml *mailer.Mailer) *Server {
 	dummy, _ := auth.HashPassword("moniq-dummy-password-1")
+	var gv auth.GoogleVerifier
+	if cfg.GoogleClientID != "" {
+		gv = auth.NewGoogleVerifier(cfg.GoogleClientID)
+	}
 	return &Server{
-		cfg: cfg, store: st, auth: am, mail: ml, dummy: dummy,
+		google: gv,
+		cfg:    cfg, store: st, auth: am, mail: ml, dummy: dummy,
 		global: httpx.NewLimiter(cfg.RateLimitPerMin, time.Minute),
 		authRL: httpx.NewLimiter(cfg.AuthRatePerMin, time.Minute),
 	}
@@ -94,6 +100,7 @@ func (s *Server) Routes() http.Handler {
 			r.Use(httpx.RateLimit(s.authRL, s.cfg.TrustProxy))
 			r.Post("/register", s.register)
 			r.Post("/login", s.login)
+			r.Post("/google", s.googleLogin)
 			r.Post("/password/request", s.requestReset)
 			r.Post("/password/reset", s.resetPassword)
 		})

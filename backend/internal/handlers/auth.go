@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"errors"
 	"log/slog"
 	"net/http"
 	"strings"
@@ -76,6 +77,10 @@ func (s *Server) login(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, err)
 		return
 	}
+	if acc.PasswordHash == "" {
+		httpx.Error(w, r, httpx.Unauthorized("Esta cuenta entra con Google. Usa el botón «Continuar con Google».", "email"))
+		return
+	}
 	if !auth.CheckPassword(acc.PasswordHash, in.Password) {
 		httpx.Error(w, r, httpx.Unauthorized("La contraseña no es correcta.", "password"))
 		return
@@ -130,7 +135,8 @@ func (s *Server) changePassword(w http.ResponseWriter, r *http.Request) {
 		httpx.Error(w, r, err)
 		return
 	}
-	if !auth.CheckPassword(acc.PasswordHash, in.Current) {
+	// Una cuenta creada con Google no tiene contraseña: puede definir una sin indicar la actual.
+	if acc.PasswordHash != "" && !auth.CheckPassword(acc.PasswordHash, in.Current) {
 		httpx.Error(w, r, httpx.Invalid("La contraseña actual no es correcta.", "current"))
 		return
 	}
@@ -242,4 +248,41 @@ func (s *Server) resetPassword(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	httpx.NoContent(w)
+}
+
+// googleLogin inicia sesión (o crea la cuenta) a partir de un ID token de Google Identity Services.
+func (s *Server) googleLogin(w http.ResponseWriter, r *http.Request) {
+	if s.google == nil {
+		httpx.Error(w, r, httpx.NotFound("El acceso con Google no está habilitado."))
+		return
+	}
+	var in struct {
+		Credential string
+		Remember   bool
+	}
+	if err := httpx.Decode(w, r, &in); err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	id, err := s.google.Verify(r.Context(), in.Credential)
+	if err != nil {
+		if errors.Is(err, auth.ErrGoogleToken) {
+			httpx.Error(w, r, httpx.Unauthorized("No pudimos validar tu cuenta de Google. Inténtalo de nuevo."))
+		} else {
+			slog.Error("verificación de Google fallida", "err", err)
+			httpx.Error(w, r, err)
+		}
+		return
+	}
+	acc, err := s.store.GoogleAccount(r.Context(), id.Sub, id.Email, id.Name, id.Picture)
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	resp, err := s.session(acc, in.Remember)
+	if err != nil {
+		httpx.Error(w, r, err)
+		return
+	}
+	httpx.JSON(w, http.StatusOK, resp)
 }

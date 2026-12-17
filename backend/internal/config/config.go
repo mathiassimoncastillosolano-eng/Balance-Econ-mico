@@ -32,6 +32,9 @@ type Config struct {
 	SMTPUser string
 	SMTPPass string
 	SMTPFrom string
+
+	// GoogleClientID habilita el acceso con Google. Vacío = el endpoint responde 404.
+	GoogleClientID string
 }
 
 func (c Config) IsProd() bool { return c.AppEnv == "production" }
@@ -59,18 +62,19 @@ func getInt(key string, def int) (int, error) {
 func Load() (Config, error) {
 	var errs []error
 	c := Config{
-		Port:        get("PORT", "8080"),
-		AppEnv:      strings.ToLower(get("APP_ENV", "development")),
-		DatabaseURL: get("DATABASE_URL", ""),
-		JWTSecret:   get("JWT_SECRET", ""),
-		JWTIssuer:   get("JWT_ISSUER", "moniq-api"),
-		SeedDemo:    strings.EqualFold(get("SEED_DEMO", "false"), "true"),
-		TrustProxy:  strings.EqualFold(get("TRUST_PROXY", "false"), "true"),
-		SMTPHost:    get("SMTP_HOST", ""),
-		SMTPPort:    get("SMTP_PORT", "587"),
-		SMTPUser:    get("SMTP_USER", ""),
-		SMTPPass:    get("SMTP_PASS", ""),
-		SMTPFrom:    get("SMTP_FROM", ""),
+		Port:           get("PORT", "8080"),
+		AppEnv:         strings.ToLower(get("APP_ENV", "development")),
+		DatabaseURL:    get("DATABASE_URL", ""),
+		JWTSecret:      get("JWT_SECRET", ""),
+		JWTIssuer:      get("JWT_ISSUER", "moniq-api"),
+		SeedDemo:       strings.EqualFold(get("SEED_DEMO", "false"), "true"),
+		TrustProxy:     strings.EqualFold(get("TRUST_PROXY", "false"), "true"),
+		SMTPHost:       get("SMTP_HOST", ""),
+		SMTPPort:       get("SMTP_PORT", "587"),
+		SMTPUser:       get("SMTP_USER", ""),
+		SMTPPass:       get("SMTP_PASS", ""),
+		SMTPFrom:       get("SMTP_FROM", ""),
+		GoogleClientID: get("GOOGLE_CLIENT_ID", ""),
 	}
 	if c.DatabaseURL == "" {
 		errs = append(errs, errors.New("DATABASE_URL es obligatoria"))

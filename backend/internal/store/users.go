@@ -2,6 +2,7 @@ package store
 
 import (
 	"context"
+	"strings"
 	"time"
 
 	"github.com/jackc/pgx/v5"
@@ -18,7 +19,7 @@ type Account struct {
 	IsDemo       bool
 }
 
-const accountCols = `id::text, name, email, created_at, password_hash, token_version, is_demo`
+const accountCols = `id::text, name, email, created_at, coalesce(password_hash,''), token_version, is_demo`
 
 func scanAccount(row pgx.Row) (Account, error) {
 	var a Account
@@ -46,11 +47,16 @@ func IsNotFound(err error) bool { return err == errNotFound }
 
 // CreateUser crea el usuario, sus ajustes y el catálogo inicial (o el demo) en una transacción.
 func (s *Store) CreateUser(ctx context.Context, name, email, hash string, demo bool) (Account, error) {
+	return s.createUser(ctx, name, email, hash, "", "", demo)
+}
+
+func (s *Store) createUser(ctx context.Context, name, email, hash, googleSub, avatar string, demo bool) (Account, error) {
 	var acc Account
 	err := s.WithTx(ctx, func(tx pgx.Tx) error {
 		row := tx.QueryRow(ctx,
-			`insert into public.users (name, email, password_hash, is_demo) values ($1,$2,$3,$4) returning `+accountCols,
-			name, email, hash, demo)
+			`insert into public.users (name, email, password_hash, google_sub, avatar_url, is_demo)
+			 values ($1,$2,nullif($3,''),nullif($4,''),nullif($5,''),$6) returning `+accountCols,
+			name, email, hash, googleSub, avatar, demo)
 		var err error
 		if acc, err = scanAccount(row); err != nil {
 			return err
@@ -67,6 +73,35 @@ func (s *Store) CreateUser(ctx context.Context, name, email, hash string, demo b
 		return Account{}, httpx.Conflict("Este correo ya está registrado.", "email")
 	}
 	return acc, err
+}
+
+// GoogleAccount devuelve la cuenta asociada a una identidad de Google, en este orden:
+// 1) la que ya tiene ese google_sub; 2) la que tiene el mismo correo (se vincula; Google ya verificó el correo);
+// 3) una cuenta nueva sin contraseña.
+func (s *Store) GoogleAccount(ctx context.Context, sub, email, name, avatar string) (Account, error) {
+	a, err := scanAccount(s.Pool.QueryRow(ctx, `select `+accountCols+` from public.users where google_sub = $1`, sub))
+	if err == nil {
+		return a, nil
+	}
+	if !isNoRows(err) {
+		return a, err
+	}
+	a, err = s.AccountByEmail(ctx, email)
+	if err == nil {
+		if _, err = s.Pool.Exec(ctx,
+			`update public.users set google_sub=$2, avatar_url=coalesce(avatar_url, nullif($3,'')) where id=$1::uuid`,
+			a.ID, sub, avatar); err != nil {
+			return a, err
+		}
+		return a, nil
+	}
+	if err != errNotFound {
+		return a, err
+	}
+	if len([]rune(name)) < 2 {
+		name = email[:strings.Index(email, "@")]
+	}
+	return s.createUser(ctx, name, email, "", sub, avatar, false)
 }
 
 func (s *Store) UpdateProfile(ctx context.Context, id, name, email string) (domain.User, error) {
