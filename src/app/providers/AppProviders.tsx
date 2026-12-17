@@ -16,7 +16,7 @@ function ThemeEffect() {
     const apply = (): void => {
       const dark = theme === 'dark' || (theme === 'system' && mql.matches)
       document.documentElement.classList.toggle('dark', dark)
-      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#11100E' : '#1B1A18')
+      document.querySelector('meta[name="theme-color"]')?.setAttribute('content', dark ? '#09090B' : '#1B1A18')
     }
     apply()
     mql.addEventListener('change', apply)
