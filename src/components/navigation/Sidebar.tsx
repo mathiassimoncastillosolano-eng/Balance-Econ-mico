@@ -23,7 +23,7 @@ function NavRow({ item, collapsed, badge, onNavigate }: { item: NavItem; collaps
           cn(
             'group relative flex h-10 items-center rounded-lg text-[14px] font-medium transition-colors',
             collapsed ? 'justify-center' : 'gap-3 px-3.5',
-            isActive ? 'text-white' : 'text-white/55 hover:bg-white/[0.05] hover:text-white',
+            isActive ? 'text-brand-ink' : 'text-ink-2 hover:bg-brand/10 hover:text-ink',
           )
         }
       >
@@ -31,17 +31,17 @@ function NavRow({ item, collapsed, badge, onNavigate }: { item: NavItem; collaps
           <>
             {isActive && (
               <motion.span
-                layoutId="nav-active" className="absolute inset-0 rounded-lg bg-white/[0.09] before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-on-deep"
+                layoutId="nav-active" className="absolute inset-0 rounded-lg bg-brand-soft ring-1 ring-brand/20 before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-brand"
                 transition={{ type: 'spring', stiffness: 420, damping: 36 }}
               />
             )}
             <span className="relative z-10 grid place-items-center">
               <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.3 : 2} />
-              {collapsed && !!badge && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#FFB84D] ring-2 ring-deep" />}
+              {collapsed && !!badge && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-warn ring-2 ring-surface" />}
             </span>
             {!collapsed && <span className="relative z-10 flex-1 truncate">{item.label}</span>}
             {!collapsed && !!badge && (
-              <span className="relative z-10 grid h-5 min-w-5 place-items-center rounded-full bg-[#FFB84D] px-1.5 text-[11px] font-bold text-[#3A2400]">{badge}</span>
+              <span className="relative z-10 grid h-5 min-w-5 place-items-center rounded-full bg-warn px-1.5 text-[11px] font-bold text-surface">{badge}</span>
             )}
           </>
         )}
@@ -57,16 +57,16 @@ function SidebarBody({ collapsed, onNavigate, showCollapse }: { collapsed: boole
   return (
     <div className="flex h-full flex-col">
       <div className={cn('flex h-[72px] shrink-0 items-center', collapsed ? 'justify-center' : 'px-5')}>
-        {collapsed ? <Logo variant="mark" size={38} tone="onDark" /> : <Logo size={38} tone="onDark" />}
+        {collapsed ? <Logo variant="mark" size={38} tone="default" /> : <Logo size={38} tone="default" />}
       </div>
 
       <nav aria-label="Navegación principal" className="min-h-0 flex-1 space-y-5 overflow-y-auto px-3 pb-4 pt-2">
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             {!collapsed ? (
-              <p className="mb-1.5 px-3.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-white/35">{group.label}</p>
+              <p className="mb-1.5 px-3.5 text-[11px] font-semibold text-brand-ink/70">{group.label}</p>
             ) : (
-              <div className="mx-auto mb-2 h-px w-6 bg-white/10" aria-hidden />
+              <div className="mx-auto mb-2 h-px w-6 bg-brand/25" aria-hidden />
             )}
             <div className="space-y-1">
               {group.items.map((item) => (
@@ -79,11 +79,11 @@ function SidebarBody({ collapsed, onNavigate, showCollapse }: { collapsed: boole
 
       {/* El perfil, Configuración y Cerrar sesión viven en el menú de usuario del encabezado. */}
       {showCollapse && (
-        <div className="shrink-0 border-t border-white/10 p-3">
+        <div className="shrink-0 border-t border-brand/15 p-3">
           <Tooltip content={collapsed ? 'Expandir menú' : 'Contraer menú'} side="right" disabled={!collapsed}>
             <button
               onClick={() => update({ sidebarCollapsed: !collapsed })}
-              className={cn('flex h-10 w-full items-center rounded-xl text-[13px] font-medium text-white/50 transition-colors hover:bg-white/[0.06] hover:text-white', collapsed ? 'justify-center' : 'gap-3 px-3.5')}
+              className={cn('flex h-10 w-full items-center rounded-xl text-[13px] font-medium text-ink-2 transition-colors hover:bg-brand/10 hover:text-ink', collapsed ? 'justify-center' : 'gap-3 px-3.5')}
               aria-label={collapsed ? 'Expandir menú' : 'Contraer menú'}
             >
               {collapsed ? <PanelLeftOpen className="h-[18px] w-[18px]" /> : <PanelLeftClose className="h-[18px] w-[18px]" />}
@@ -96,7 +96,7 @@ function SidebarBody({ collapsed, onNavigate, showCollapse }: { collapsed: boole
   )
 }
 
-const SURFACE = 'bg-deep text-white'
+const SURFACE = 'sidebar-tint text-ink'
 
 /** Sidebar contraíble en escritorio; drawer en tablet y móvil. */
 export function Sidebar() {
@@ -111,7 +111,7 @@ export function Sidebar() {
         aria-label="Barra lateral"
         initial={false} animate={{ width: collapsed ? SIDEBAR_COLLAPSED : SIDEBAR_EXPANDED }}
         transition={{ type: 'spring', stiffness: 360, damping: 38 }}
-        className={cn('fixed inset-y-0 left-0 z-40 overflow-hidden border-r border-white/5 dark:border-line', SURFACE)}
+        className={cn('fixed inset-y-0 left-0 z-40 overflow-hidden border-r', SURFACE)}
       >
         <SidebarBody collapsed={collapsed} onNavigate={() => undefined} showCollapse />
       </motion.aside>
@@ -133,7 +133,7 @@ export function Sidebar() {
           >
             <button
               onClick={() => setMobileNav(false)} aria-label="Cerrar menú"
-              className="absolute right-3 top-4 z-10 grid h-9 w-9 place-items-center rounded-lg text-white/60 hover:bg-white/10 hover:text-white"
+              className="absolute right-3 top-4 z-10 grid h-9 w-9 place-items-center rounded-lg text-ink-2 hover:bg-brand/10 hover:text-ink"
             >
               <X className="h-5 w-5" />
             </button>
