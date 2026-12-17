@@ -65,7 +65,7 @@ export function SplashScreen({ durationMs = APP_CONFIG.minLoaderMs, onExited, on
 
   return (
     <motion.div
-      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-[#050D22] text-white"
+      className="fixed inset-0 z-[100] flex flex-col items-center justify-center overflow-hidden bg-deep-2 text-white"
       initial={{ opacity: 1 }}
       animate={leaving ? { opacity: 0, scale: reduce ? 1 : 1.04 } : { opacity: 1, scale: 1 }}
       transition={{ duration: EXIT_MS / 1000, ease: [0.4, 0, 0.2, 1] }}
@@ -73,18 +73,11 @@ export function SplashScreen({ durationMs = APP_CONFIG.minLoaderMs, onExited, on
       aria-live="polite"
       aria-label="Cargando MONIQ"
     >
-      {/* Atmósfera: halos azules y rejilla fina */}
+      {/* Atmósfera: papel pautado */}
       <div aria-hidden className="pointer-events-none absolute inset-0">
-        <div className="absolute left-1/2 top-[42%] h-[620px] w-[620px] -translate-x-1/2 -translate-y-1/2 rounded-full bg-[#2F6BFF]/25 blur-[120px]" />
-        <div className="absolute -bottom-40 -right-24 h-[420px] w-[420px] rounded-full bg-[#19D3A2]/10 blur-[110px]" />
         <div
-          className="absolute inset-0 opacity-[0.35]"
-          style={{
-            backgroundImage: 'linear-gradient(rgba(125,180,255,.07) 1px, transparent 1px), linear-gradient(90deg, rgba(125,180,255,.07) 1px, transparent 1px)',
-            backgroundSize: '56px 56px',
-            maskImage: 'radial-gradient(ellipse 60% 50% at 50% 45%, black, transparent)',
-            WebkitMaskImage: 'radial-gradient(ellipse 60% 50% at 50% 45%, black, transparent)',
-          }}
+          className="ledger-lines absolute inset-0"
+          style={{ maskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, black, transparent)', WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, black, transparent)' }}
         />
       </div>
 
@@ -98,14 +91,12 @@ export function SplashScreen({ durationMs = APP_CONFIG.minLoaderMs, onExited, on
         >
           <motion.div
             aria-hidden
-            className="absolute inset-0 rounded-[34px] bg-gradient-to-br from-[#1A3C8F] to-[#0A1B3D] ring-1 ring-white/15"
-            animate={reduce ? undefined : { boxShadow: ['0 0 0 0 rgba(47,107,255,0)', '0 0 70px 6px rgba(47,107,255,0.45)', '0 0 0 0 rgba(47,107,255,0)'] }}
-            transition={{ duration: 2.4, repeat: Infinity, ease: 'easeInOut' }}
+            className="absolute inset-0 rounded-[28px] bg-deep ring-1 ring-white/15"
           />
           <svg width="84" height="84" viewBox="0 0 48 48" fill="none" className="relative">
             <defs>
               <linearGradient id="splash-r" x1="24" y1="10" x2="38" y2="38" gradientUnits="userSpaceOnUse">
-                <stop stopColor="#9CC4FF" /><stop offset="1" stopColor="#2F6BFF" />
+                <stop style={{ stopColor: 'rgb(var(--on-deep))' }} /><stop offset="1" style={{ stopColor: 'rgb(var(--on-deep))' }} />
               </linearGradient>
             </defs>
             <motion.path
@@ -128,14 +119,14 @@ export function SplashScreen({ durationMs = APP_CONFIG.minLoaderMs, onExited, on
         </motion.div>
 
         {/* Wordmark con aparición escalonada */}
-        <div className="mt-8 flex font-display text-[2.1rem] font-extrabold leading-none tracking-[0.2em]" aria-hidden>
+        <div className="mt-8 flex font-display text-[2.1rem] font-semibold leading-none tracking-[0.2em]" aria-hidden>
           {'MONIQ'.split('').map((ch, i) => (
             <motion.span
               key={i}
               initial={{ opacity: 0, y: 14, filter: 'blur(6px)' }}
               animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
               transition={{ delay: 0.9 + i * 0.07, duration: 0.55, ease: [0.2, 0.8, 0.2, 1] }}
-              className={i >= 3 ? 'text-[#7DB4FF]' : 'text-white'}
+              className={i >= 3 ? 'text-on-deep' : 'text-white'}
             >
               {ch}
             </motion.span>
@@ -152,7 +143,7 @@ export function SplashScreen({ durationMs = APP_CONFIG.minLoaderMs, onExited, on
         <div className="mt-14 w-[min(300px,72vw)]">
           <div className="h-[3px] overflow-hidden rounded-full bg-white/10">
             <div
-              className="h-full origin-left rounded-full bg-gradient-to-r from-[#2F6BFF] via-[#7DB4FF] to-[#19D3A2]"
+              className="h-full origin-left rounded-full bg-on-deep"
               style={{ transform: `scaleX(${progress})` }}
             />
           </div>

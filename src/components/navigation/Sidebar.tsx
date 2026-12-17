@@ -21,9 +21,9 @@ function NavRow({ item, collapsed, badge, onNavigate }: { item: NavItem; collaps
         to={item.to} onClick={onNavigate} aria-label={item.label}
         className={({ isActive }) =>
           cn(
-            'group relative flex h-11 items-center rounded-xl text-[14px] font-semibold transition-colors',
+            'group relative flex h-10 items-center rounded-lg text-[14px] font-medium transition-colors',
             collapsed ? 'justify-center' : 'gap-3 px-3.5',
-            isActive ? 'text-white' : 'text-white/60 hover:bg-white/[0.06] hover:text-white',
+            isActive ? 'text-white' : 'text-white/55 hover:bg-white/[0.05] hover:text-white',
           )
         }
       >
@@ -31,13 +31,13 @@ function NavRow({ item, collapsed, badge, onNavigate }: { item: NavItem; collaps
           <>
             {isActive && (
               <motion.span
-                layoutId="nav-active" className="absolute inset-0 rounded-xl bg-gradient-to-r from-brand/90 to-brand/60 shadow-[0_8px_24px_-8px_rgb(47_107_255/.8)]"
+                layoutId="nav-active" className="absolute inset-0 rounded-lg bg-white/[0.09] before:absolute before:inset-y-2.5 before:left-0 before:w-[3px] before:rounded-full before:bg-on-deep"
                 transition={{ type: 'spring', stiffness: 420, damping: 36 }}
               />
             )}
             <span className="relative z-10 grid place-items-center">
               <Icon className="h-[19px] w-[19px]" strokeWidth={isActive ? 2.3 : 2} />
-              {collapsed && !!badge && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#FFB84D] ring-2 ring-[#071331]" />}
+              {collapsed && !!badge && <span className="absolute -right-1 -top-1 h-2.5 w-2.5 rounded-full bg-[#FFB84D] ring-2 ring-deep" />}
             </span>
             {!collapsed && <span className="relative z-10 flex-1 truncate">{item.label}</span>}
             {!collapsed && !!badge && (
@@ -64,7 +64,7 @@ function SidebarBody({ collapsed, onNavigate, showCollapse }: { collapsed: boole
         {NAV_GROUPS.map((group) => (
           <div key={group.label}>
             {!collapsed ? (
-              <p className="mb-1.5 px-3.5 text-[10.5px] font-bold uppercase tracking-[0.16em] text-white/35">{group.label}</p>
+              <p className="mb-1.5 px-3.5 text-[10.5px] font-semibold uppercase tracking-[0.18em] text-white/35">{group.label}</p>
             ) : (
               <div className="mx-auto mb-2 h-px w-6 bg-white/10" aria-hidden />
             )}
@@ -96,7 +96,7 @@ function SidebarBody({ collapsed, onNavigate, showCollapse }: { collapsed: boole
   )
 }
 
-const SURFACE = 'bg-[linear-gradient(180deg,#0A1B3D_0%,#071331_100%)] text-white'
+const SURFACE = 'bg-deep text-white'
 
 /** Sidebar contraíble en escritorio; drawer en tablet y móvil. */
 export function Sidebar() {

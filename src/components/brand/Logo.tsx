@@ -32,10 +32,10 @@ export function LogoMark({ size = 36, variant = 'badge', tone = 'default', class
     >
       <defs>
         <linearGradient id={`bg-${uid}`} x1="6" y1="4" x2="42" y2="44" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#1A3C8F" /><stop offset="1" stopColor="#0A1B3D" />
+          <stop style={{ stopColor: 'rgb(var(--deep))' }} /><stop offset="1" style={{ stopColor: 'rgb(var(--deep-2))' }} />
         </linearGradient>
         <linearGradient id={`rg-${uid}`} x1="24" y1="10" x2="38" y2="38" gradientUnits="userSpaceOnUse">
-          <stop stopColor="#7DB4FF" /><stop offset="1" stopColor="#2F6BFF" />
+          <stop style={{ stopColor: 'rgb(var(--on-deep))' }} /><stop offset="1" style={{ stopColor: 'rgb(var(--on-deep))' }} />
         </linearGradient>
       </defs>
       {badge && <rect width="48" height="48" rx="13" fill={`url(#bg-${uid})`} />}
@@ -52,10 +52,10 @@ interface WordmarkProps { className?: string; tone?: 'default' | 'onDark' }
 export function Wordmark({ className, tone = 'default' }: WordmarkProps) {
   return (
     <span
-      className={cn('font-display font-extrabold leading-none tracking-[0.14em]', tone === 'onDark' ? 'text-white' : 'text-ink', className)}
+      className={cn('font-display font-semibold leading-none tracking-[0.16em]', tone === 'onDark' ? 'text-white' : 'text-ink', className)}
       aria-label="MONIQ"
     >
-      MON<span className={tone === 'onDark' ? 'text-[#7DB4FF]' : 'text-brand'}>IQ</span>
+      MON<span className={tone === 'onDark' ? 'text-on-deep' : 'text-brand'}>IQ</span>
     </span>
   )
 }
