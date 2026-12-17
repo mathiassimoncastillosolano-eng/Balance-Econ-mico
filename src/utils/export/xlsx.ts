@@ -22,6 +22,8 @@ const S = {
   sumLabel: 11, sumCount: 12, sumMoney: 13, sumIn: 14, sumOut: 15, heading: 16, metaLabel: 17, metaValue: 18, headerRight: 19,
 } as const
 
+// Los caracteres de control son justamente lo que se debe eliminar del XML.
+// eslint-disable-next-line no-control-regex
 const INVALID_XML = /[\u0000-\u0008\u000B\u000C\u000E-\u001F\uFFFE\uFFFF]/g
 export function xmlEscape(value: string): string {
   return value
