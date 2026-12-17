@@ -145,7 +145,7 @@ export default function CategoriesPage() {
             <Button variant="dangerSoft" size="sm" onClick={() => setDeleteOpen(true)}><Trash2 className="h-3.5 w-3.5" /> Eliminar</Button>
           </div>
         </div>
-        <dl className="mt-6 grid grid-cols-2 gap-y-5 border-t border-line pt-5 sm:grid-cols-4">
+        <dl className="mt-6 grid grid-cols-2 gap-y-5 border-t border-line pt-5 2xl:grid-cols-4">
           {[['Este mes', money(selStats.month, { compact: false })], ['Histórico', money(selStats.total, { compact: false })], ['Movimientos', String(selStats.count)], ['Conceptos', String(selectedConcepts.length)]].map(([k, v]) => (
             <div key={k}><dt className="eyebrow">{k}</dt><dd className="num mt-1 font-display text-lg font-extrabold text-ink">{v}</dd></div>
           ))}

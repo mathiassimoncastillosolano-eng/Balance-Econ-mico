@@ -72,8 +72,8 @@ export default function FlowPage({ type }: { type: MovementType }) {
       ) : (
         <>
           <section className="panel overflow-hidden">
-            <div className="grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
-              <div className="border-b border-line p-5 sm:p-7 lg:border-b-0 lg:border-r">
+            <div className="grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
+              <div className="border-b border-line p-5 sm:p-7 xl:border-b-0 xl:border-r">
                 <p className="eyebrow">Total del periodo · {periodLabel(stats.range)}</p>
                 <p className={cn('num mt-2 break-words font-display text-[2.5rem] font-extrabold leading-none sm:text-[3rem]', copy.accent)}>{money(total, { compact: false })}</p>
                 <div className="mt-3 flex items-center gap-2"><VariationChip value={change} inverse={type === 'EGRESO'} /><span className="text-[12.5px] text-ink-3">frente al periodo anterior</span></div>
