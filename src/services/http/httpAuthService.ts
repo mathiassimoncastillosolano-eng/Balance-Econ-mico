@@ -24,6 +24,11 @@ export const httpAuthService: AuthService = {
     tokenStore.set(s.token, true)
     return s.user
   },
+  async loginWithGoogle(credential, remember) {
+    const s = await request<Session>('POST', '/auth/google', { credential, remember })
+    tokenStore.set(s.token, remember)
+    return s.user
+  },
   async logout() {
     try { await request('POST', '/auth/logout') } catch { /* la sesión local se limpia igual */ }
     tokenStore.clear()

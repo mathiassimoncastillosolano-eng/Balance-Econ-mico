@@ -71,6 +71,10 @@ export const mockAuthService: AuthService = {
     return latency(user ? toPublic(user) : null, 40)
   },
 
+  async loginWithGoogle() {
+    throw new ServiceError('El acceso con Google necesita el servidor conectado (VITE_API_URL).')
+  },
+
   async login({ email, password, remember }) {
     const user = readUsers().find((u) => u.email === normalize(email))
     if (!user) throw new ServiceError('No encontramos una cuenta con ese correo.', 'email')

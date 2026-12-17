@@ -20,6 +20,8 @@ export interface AuthService {
   restoreSession(): Promise<User | null>
   login(input: LoginInput): Promise<User>
   register(input: RegisterInput): Promise<User>
+  /** Inicia sesión (o crea la cuenta) con el ID token que entrega Google Identity Services. */
+  loginWithGoogle(credential: string, remember: boolean): Promise<User>
   logout(): Promise<void>
   requestPasswordReset(email: string): Promise<{ code: string }>
   resetPassword(input: ResetPasswordInput): Promise<void>

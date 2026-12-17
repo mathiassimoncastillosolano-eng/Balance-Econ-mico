@@ -10,6 +10,7 @@ interface AuthState {
   restore: () => Promise<User | null>
   login: (input: LoginInput) => Promise<User>
   register: (input: RegisterInput) => Promise<User>
+  loginWithGoogle: (credential: string, remember?: boolean) => Promise<User>
   logout: () => Promise<void>
   updateProfile: (input: { name: string; email: string }) => Promise<User>
 }
@@ -35,6 +36,14 @@ export const useAuthStore = create<AuthState>((set, get) => ({
 
   register: async (input) => {
     const user = await services.auth.register(input)
+    await useDataStore.getState().load(user.id)
+    void useSettingsStore.getState().pull()
+    set({ user })
+    return user
+  },
+
+  loginWithGoogle: async (credential, remember = true) => {
+    const user = await services.auth.loginWithGoogle(credential, remember)
     await useDataStore.getState().load(user.id)
     void useSettingsStore.getState().pull()
     set({ user })

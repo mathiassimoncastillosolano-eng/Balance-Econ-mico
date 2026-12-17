@@ -8,5 +8,7 @@ export const APP_CONFIG = {
   splashSessionKey: 'moniq:v1:splash-shown',
   /** Latencia simulada de los servicios mock (ms). */
   mockLatencyMs: 140,
+  /** Client ID de OAuth de Google (Identity Services). Vacío = el botón de Google no se muestra. */
+  googleClientId: ((import.meta.env.VITE_GOOGLE_CLIENT_ID as string | undefined) ?? '').trim(),
   demoCredentials: { email: 'demo@economicbalance.pe', password: 'Demo2026' },
 } as const
