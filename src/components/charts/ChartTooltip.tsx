@@ -14,8 +14,8 @@ export function ChartTooltip({ active, payload, label, labels, title }: ChartToo
   const money = useMoney()
   if (!active || !payload?.length) return null
   return (
-    <div className="min-w-[160px] rounded-xl border border-line bg-surface/95 px-3.5 py-3 text-[12.5px] shadow-lift backdrop-blur">
-      {label !== undefined && <p className="mb-2 font-display text-[12px] font-bold text-ink">{title ? title(String(label)) : label}</p>}
+    <div className="min-w-[160px] rounded-xl border border-line bg-surface px-3.5 py-3 text-[12.5px] shadow-lift">
+      {label !== undefined && <p className="mb-2 font-display text-[12.5px] font-semibold text-ink">{title ? title(String(label)) : label}</p>}
       <ul className="space-y-1.5">
         {payload.map((e) => (
           <li key={String(e.dataKey ?? e.name)} className="flex items-center justify-between gap-4">

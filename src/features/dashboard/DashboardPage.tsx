@@ -2,7 +2,7 @@ import { ArrowRight, Lightbulb, Receipt, ShieldCheck, TriangleAlert, Wallet } fr
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { DonutChart } from '@/components/charts/DonutChart'
-import { IncomeExpenseArea, Sparkline } from '@/components/charts/FlowChart'
+import { ChartFill, IncomeExpenseArea, Sparkline } from '@/components/charts/FlowChart'
 import { useChartTheme } from '@/components/charts/useChartTheme'
 import { CategoryIcon } from '@/components/common/CategoryIcon'
 import { EmptyState } from '@/components/common/EmptyState'
@@ -92,7 +92,7 @@ export default function DashboardPage() {
       ) : (
         <>
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-            <section className="panel p-5 sm:p-6">
+            <section className="panel flex flex-col p-5 sm:p-6">
               <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
                 <div><h2 className="text-lg font-bold">Ingresos y egresos</h2><p className="text-[13px] text-ink-2">Evolución dentro del periodo seleccionado</p></div>
                 <div className="flex items-center gap-4 text-[12.5px] font-medium text-ink-2">
@@ -100,7 +100,7 @@ export default function DashboardPage() {
                   <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: chart.expense }} />Egresos</span>
                 </div>
               </div>
-              <IncomeExpenseArea data={series} height={296} />
+              <ChartFill min={296}><IncomeExpenseArea data={series} height="100%" /></ChartFill>
             </section>
 
             <section className="panel p-5 sm:p-6">

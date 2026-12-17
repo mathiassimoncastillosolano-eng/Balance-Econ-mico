@@ -2,7 +2,7 @@ import { CalendarDays, Plus, Receipt, Repeat, Trophy, Wallet } from 'lucide-reac
 import { useMemo } from 'react'
 import { Link } from 'react-router-dom'
 import { DonutChart } from '@/components/charts/DonutChart'
-import { SingleFlowBars } from '@/components/charts/FlowChart'
+import { ChartFill, SingleFlowBars } from '@/components/charts/FlowChart'
 import { CategoryIcon } from '@/components/common/CategoryIcon'
 import { EmptyState } from '@/components/common/EmptyState'
 import { PageHeader } from '@/components/common/PageHeader'
@@ -87,12 +87,28 @@ export default function FlowPage({ type }: { type: MovementType }) {
           </section>
 
           <div className="grid gap-6 xl:grid-cols-[minmax(0,1.7fr)_minmax(0,1fr)]">
-            <section className="panel p-5 sm:p-6">
+            <div className="flex flex-col gap-6">
+            <section className="panel flex flex-col p-5 sm:p-6">
               <h2 className="text-lg font-bold">Evolución de {copy.title.toLowerCase()}</h2>
               <p className="mb-4 text-[13px] text-ink-2">Importe acumulado por intervalo</p>
-              <SingleFlowBars data={stats.series} kind={kind} />
+              <ChartFill min={300}><SingleFlowBars data={stats.series} kind={kind} height="100%" /></ChartFill>
             </section>
 
+            <section className="panel p-5 sm:p-6">
+              <h2 className="text-lg font-bold">Conceptos principales</h2>
+              <p className="mb-3 text-[13px] text-ink-2">Los que más pesan en el periodo</p>
+              <ul className="divide-y divide-line">
+                {concepts.map((c, i) => (
+                  <li key={c.concept.id} className="flex items-center gap-3 py-3">
+                    <span className="num w-5 text-[12px] font-bold text-ink-3">{i + 1}</span>
+                    <CategoryIcon category={c.category} size="sm" />
+                    <div className="min-w-0 flex-1"><p className="truncate text-[13.5px] font-semibold text-ink">{c.concept.name}</p><p className="text-[12px] text-ink-2">{c.count} movimiento{c.count === 1 ? '' : 's'}</p></div>
+                    <span className="num text-[13.5px] font-semibold text-ink">{money(c.total)}</span>
+                  </li>
+                ))}
+              </ul>
+            </section>
+            </div>
             <section className="panel p-5 sm:p-6">
               <h2 className="text-lg font-bold">{type === 'INGRESO' ? 'Fuentes de ingreso' : 'Por categoría'}</h2>
               <p className="mb-4 text-[13px] text-ink-2">Participación sobre el total</p>
@@ -123,21 +139,7 @@ export default function FlowPage({ type }: { type: MovementType }) {
             </section>
           </div>
 
-          <div className="grid gap-6 xl:grid-cols-2">
-            <section className="panel p-5 sm:p-6">
-              <h2 className="text-lg font-bold">Conceptos principales</h2>
-              <p className="mb-3 text-[13px] text-ink-2">Los que más pesan en el periodo</p>
-              <ul className="divide-y divide-line">
-                {concepts.map((c, i) => (
-                  <li key={c.concept.id} className="flex items-center gap-3 py-3">
-                    <span className="num w-5 text-[12px] font-bold text-ink-3">{i + 1}</span>
-                    <CategoryIcon category={c.category} size="sm" />
-                    <div className="min-w-0 flex-1"><p className="truncate text-[13.5px] font-semibold text-ink">{c.concept.name}</p><p className="text-[12px] text-ink-2">{c.count} movimiento{c.count === 1 ? '' : 's'}</p></div>
-                    <span className="num text-[13.5px] font-semibold text-ink">{money(c.total)}</span>
-                  </li>
-                ))}
-              </ul>
-            </section>
+          <div className="grid gap-6">
             <section className="panel p-3 sm:p-4">
               <div className="flex items-center justify-between px-2 pb-2 pt-2 sm:px-3">
                 <h2 className="text-lg font-bold">Recientes</h2>
