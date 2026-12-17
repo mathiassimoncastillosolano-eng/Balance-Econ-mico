@@ -5,62 +5,83 @@
 /* ───────────────────────── MONIQ · Design tokens ─────────────────────────
    Los colores se definen como canales RGB para soportar opacidad en Tailwind. */
 :root {
-  --canvas: 244 246 250;
-  --surface: 255 255 255;
-  --surface-2: 248 249 252;
-  --surface-3: 238 241 247;
-  --line: 226 231 240;
-  --line-strong: 205 213 227;
-  --ink: 10 27 61;
-  --ink-2: 71 85 115;
-  --ink-3: 122 134 160;
-  --navy: 10 27 61;
-  --brand: 47 107 255;
-  --brand-soft: 232 239 255;
-  --brand-ink: 29 78 216;
-  --income: 4 150 105;
-  --income-soft: 224 247 237;
-  --expense: 232 78 68;
-  --expense-soft: 254 236 233;
-  --warn: 196 112 8;
-  --warn-soft: 254 243 219;
-  --shadow: 10 27 61;
+  /* Neutros cálidos «papel»: evitan el gris azulado típico de plantillas. */
+  --canvas: 242 240 234;
+  --surface: 252 251 248;
+  --surface-2: 247 245 240;
+  --surface-3: 237 234 226;
+  --line: 224 220 210;
+  --line-strong: 205 200 188;
+  --ink: 27 26 24;
+  --ink-2: 90 86 78;
+  --ink-3: 135 130 120;
+  --navy: 20 18 15;
+  --income: 4 130 96;
+  --income-soft: 222 241 232;
+  --expense: 205 66 56;
+  --expense-soft: 251 232 226;
+  --warn: 176 100 8;
+  --warn-soft: 250 238 212;
+  --shadow: 40 30 10;
   color-scheme: light;
 }
 
 .dark {
-  --canvas: 6 12 27;
-  --surface: 12 22 44;
-  --surface-2: 16 28 54;
-  --surface-3: 23 37 70;
-  --line: 30 44 78;
-  --line-strong: 46 64 108;
-  --ink: 232 238 250;
-  --ink-2: 160 174 203;
-  --ink-3: 108 123 156;
-  --navy: 4 10 24;
-  --brand: 84 138 255;
-  --brand-soft: 22 40 88;
-  --brand-ink: 150 186 255;
-  --income: 38 214 163;
-  --income-soft: 10 48 46;
-  --expense: 255 117 104;
-  --expense-soft: 66 26 32;
-  --warn: 251 178 66;
-  --warn-soft: 58 44 14;
+  --canvas: 17 16 14;
+  --surface: 26 25 22;
+  --surface-2: 32 30 27;
+  --surface-3: 42 40 36;
+  --line: 52 49 44;
+  --line-strong: 74 70 63;
+  --ink: 241 237 229;
+  --ink-2: 177 172 161;
+  --ink-3: 127 122 112;
+  --navy: 8 7 6;
+  --income: 62 207 158;
+  --income-soft: 14 48 40;
+  --expense: 255 122 108;
+  --expense-soft: 62 28 28;
+  --warn: 244 180 70;
+  --warn-soft: 56 44 16;
   --shadow: 0 0 0;
   color-scheme: dark;
 }
+
+/* ── Colores de acento (ajuste «accent») ──
+   brand/soft/ink: color de marca en superficies · deep/deep-2: barra lateral y portada ·
+   on-deep: color de realce sobre fondos profundos. */
+:root, [data-accent='azul'] {
+  --brand: 47 107 255; --brand-soft: 230 237 255; --brand-ink: 29 70 200;
+  --deep: 12 24 54; --deep-2: 8 17 40; --on-deep: 128 172 255;
+}
+.dark, .dark[data-accent='azul'] {
+  --brand: 92 142 255; --brand-soft: 24 38 84; --brand-ink: 154 188 255;
+}
+[data-accent='bosque'] {
+  --brand: 46 125 74; --brand-soft: 224 240 229; --brand-ink: 28 94 52;
+  --deep: 14 36 26; --deep-2: 9 25 18; --on-deep: 150 214 150;
+}
+.dark[data-accent='bosque'] { --brand: 96 190 124; --brand-soft: 18 50 32; --brand-ink: 160 222 176; }
+[data-accent='violeta'] {
+  --brand: 112 78 236; --brand-soft: 237 232 255; --brand-ink: 82 52 190;
+  --deep: 28 20 58; --deep-2: 19 13 41; --on-deep: 196 176 255;
+}
+.dark[data-accent='violeta'] { --brand: 160 134 255; --brand-soft: 38 28 84; --brand-ink: 202 188 255; }
+[data-accent='cobre'] {
+  --brand: 190 88 28; --brand-soft: 251 236 224; --brand-ink: 142 58 10;
+  --deep: 46 26 14; --deep-2: 32 18 9; --on-deep: 246 176 118;
+}
+.dark[data-accent='cobre'] { --brand: 238 142 78; --brand-soft: 64 34 14; --brand-ink: 255 190 142; }
 
 @layer base {
   * { @apply border-line; }
   html { -webkit-text-size-adjust: 100%; }
   body {
     @apply bg-canvas font-sans text-ink antialiased;
-    font-feature-settings: 'cv11', 'ss01';
+    font-feature-settings: 'ss01';
     overflow-x: hidden;
   }
-  h1, h2, h3, h4 { @apply font-display tracking-tight; }
+  h1, h2, h3, h4 { @apply font-display tracking-[-0.015em]; font-weight: 600; }
   ::selection { background: rgb(var(--brand) / 0.25); }
   :focus-visible { outline: 2px solid rgb(var(--brand)); outline-offset: 2px; border-radius: 8px; }
   input, select, textarea, button { font: inherit; }
@@ -73,8 +94,14 @@
 
 @layer components {
   .panel { @apply rounded-2xl border border-line bg-surface shadow-soft; }
+  .font-display.font-extrabold, .font-display.font-bold { font-weight: 600; }
   .num { font-variant-numeric: tabular-nums; font-feature-settings: 'tnum'; }
-  .eyebrow { @apply text-[11px] font-semibold uppercase tracking-[0.12em] text-ink-3; }
+  .eyebrow { @apply inline-flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-ink-3; }
+  .eyebrow::before { content: ''; width: 14px; height: 1px; background: currentColor; opacity: .55; }
+  /* Regla doble de libro contable bajo los totales */
+  .rule-double { border-bottom: 3px double rgb(var(--line-strong)); }
+  /* Papel pautado para portadas oscuras */
+  .ledger-lines { background-image: repeating-linear-gradient(to bottom, transparent 0 31px, rgb(255 255 255 / .05) 31px 32px); }
   .skeleton { @apply relative overflow-hidden rounded-lg bg-surface-3; }
   .skeleton::after {
     content: ''; position: absolute; inset: 0; transform: translateX(-100%);

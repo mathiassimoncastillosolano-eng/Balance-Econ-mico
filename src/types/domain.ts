@@ -2,6 +2,7 @@ export type MovementType = 'INGRESO' | 'EGRESO'
 export type EntityStatus = 'ACTIVO' | 'INACTIVO'
 export type CurrencyCode = 'PEN' | 'USD' | 'EUR'
 export type ThemeMode = 'light' | 'dark' | 'system'
+export type AccentKey = 'azul' | 'bosque' | 'violeta' | 'cobre'
 export type PeriodKey = 'month' | 'quarter' | 'semester' | 'year'
 export type Granularity = 'day' | 'week' | 'month'
 
@@ -57,6 +58,7 @@ export interface Budget extends SoftDeletable {
 
 export interface Settings {
   theme: ThemeMode
+  accent: AccentKey
   currency: CurrencyCode
   compactNumbers: boolean
   defaultPeriod: PeriodKey

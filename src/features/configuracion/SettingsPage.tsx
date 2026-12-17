@@ -1,5 +1,5 @@
 import { zodResolver } from '@hookform/resolvers/zod'
-import { Download, Monitor, Moon, RotateCcw, Sun, Trash2, Sparkles } from 'lucide-react'
+import { Check, Download, Monitor, Moon, RotateCcw, Sun, Trash2, Sparkles } from 'lucide-react'
 import { useState, type ReactNode } from 'react'
 import { useForm } from 'react-hook-form'
 import { z } from 'zod'
@@ -11,12 +11,12 @@ import { ConfirmDialog } from '@/components/ui/ConfirmDialog'
 import { Field, Input } from '@/components/ui/Field'
 import { SelectMenu } from '@/components/ui/SelectMenu'
 import { Switch } from '@/components/ui/Switch'
-import { ServiceError, services } from '@/services'
+import { ServiceError, services, USE_API } from '@/services'
 import { useAuthStore } from '@/stores/authStore'
 import { useDataStore } from '@/stores/dataStore'
 import { useSettingsStore } from '@/stores/settingsStore'
 import { useUiStore } from '@/stores/uiStore'
-import type { CurrencyCode, PeriodKey, ThemeMode } from '@/types/domain'
+import type { AccentKey, CurrencyCode, PeriodKey, ThemeMode } from '@/types/domain'
 import { cn } from '@/utils/cn'
 import { downloadText } from '@/utils/csv'
 import { PERIODS, todayISO } from '@/utils/dates'
@@ -35,6 +35,13 @@ function Section({ title, description, children }: { title: string; description:
 
 const THEMES: { value: ThemeMode; label: string; icon: typeof Sun }[] = [
   { value: 'light', label: 'Claro', icon: Sun }, { value: 'dark', label: 'Oscuro', icon: Moon }, { value: 'system', label: 'Sistema', icon: Monitor },
+]
+
+const ACCENTS: { value: AccentKey; label: string; hint: string; swatch: string }[] = [
+  { value: 'azul', label: 'Azul', hint: 'Sobrio y claro', swatch: '#2F6BFF' },
+  { value: 'bosque', label: 'Bosque', hint: 'Calma y crecimiento', swatch: '#2E7D4A' },
+  { value: 'violeta', label: 'Violeta', hint: 'Creativo y nocturno', swatch: '#704EEC' },
+  { value: 'cobre', label: 'Cobre', hint: 'Cálido y terroso', swatch: '#BE581C' },
 ]
 
 const profileSchema = z.object({
@@ -58,7 +65,7 @@ function ProfileForm() {
         <span className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-brand to-[#7DB4FF] font-display text-xl font-extrabold text-white">{initials(user?.name ?? '?')}</span>
         <div><p className="text-base font-bold text-ink">{user?.name}</p><p className="text-[13px] text-ink-2">{user?.email}</p></div>
       </div>
-      <div className="grid gap-4 sm:grid-cols-2">
+      <div className="grid gap-4 2xl:grid-cols-2">
         <Field label="Nombre" htmlFor="pf-name" error={errors.name?.message}><Input id="pf-name" invalid={!!errors.name} {...register('name')} /></Field>
         <Field label="Correo" htmlFor="pf-email" error={errors.email?.message}><Input id="pf-email" type="email" invalid={!!errors.email} {...register('email')} /></Field>
       </div>
@@ -108,16 +115,35 @@ export default function SettingsPage() {
       <div className="panel px-5 py-8 sm:px-8">
         <Section title="Perfil" description="Tu nombre y correo se muestran en el menú y en los saludos."><ProfileForm /></Section>
 
-        <Section title="Apariencia" description="Elige el tema. «Sistema» sigue la preferencia de tu dispositivo.">
+        <Section title="Apariencia" description="Elige el tema y el color de acento. «Sistema» sigue la preferencia de tu dispositivo.">
+          <p className="eyebrow mb-3">Tema</p>
           <div role="radiogroup" aria-label="Tema" className="grid max-w-xl grid-cols-3 gap-3">
             {THEMES.map(({ value, label, icon: Icon }) => {
               const active = settings.theme === value
               return (
                 <button key={value} role="radio" aria-checked={active} onClick={() => update({ theme: value })} className={cn('group rounded-2xl border p-2.5 text-left transition-all', active ? 'border-brand ring-4 ring-brand/15' : 'border-line hover:border-line-strong')}>
-                  <div className={cn('mb-2.5 flex h-16 items-end gap-1.5 overflow-hidden rounded-xl p-2', value === 'dark' ? 'bg-[#0C162C]' : value === 'light' ? 'bg-[#EEF1F7]' : 'bg-gradient-to-r from-[#EEF1F7] to-[#0C162C]')}>
-                    <span className="h-5 w-2.5 rounded bg-[#2F6BFF]" /><span className="h-8 w-2.5 rounded bg-[#19B98A]" /><span className="h-3 w-2.5 rounded bg-[#E84E44]" />
+                  <div className={cn('mb-2.5 flex h-16 items-end gap-1.5 overflow-hidden rounded-xl p-2', value === 'dark' ? 'bg-[#1A1916]' : value === 'light' ? 'bg-[#EDEAE2]' : 'bg-gradient-to-r from-[#EDEAE2] to-[#1A1916]')}>
+                    <span className="h-5 w-2.5 rounded-sm bg-brand" /><span className="h-8 w-2.5 rounded-sm bg-income" /><span className="h-3 w-2.5 rounded-sm bg-expense" />
                   </div>
                   <span className="flex items-center gap-1.5 px-1 text-[13px] font-semibold text-ink"><Icon className="h-3.5 w-3.5" />{label}</span>
+                </button>
+              )
+            })}
+          </div>
+
+          <p className="eyebrow mb-3 mt-8">Color de acento</p>
+          <div role="radiogroup" aria-label="Color de acento" className="grid max-w-xl grid-cols-2 gap-3 sm:grid-cols-4">
+            {ACCENTS.map((a) => {
+              const active = settings.accent === a.value
+              return (
+                <button
+                  key={a.value} role="radio" aria-checked={active} onClick={() => update({ accent: a.value })}
+                  className={cn('flex items-center gap-3 rounded-xl border p-3 text-left transition-colors', active ? 'border-ink bg-surface-2' : 'border-line hover:border-line-strong')}
+                >
+                  <span className="grid h-8 w-8 shrink-0 place-items-center rounded-full ring-1 ring-black/10" style={{ background: a.swatch }}>
+                    {active && <Check className="h-4 w-4 text-white" strokeWidth={3} />}
+                  </span>
+                  <span className="min-w-0"><span className="block text-[13px] font-semibold text-ink">{a.label}</span><span className="block truncate text-[11.5px] text-ink-3">{a.hint}</span></span>
                 </button>
               )
             })}
@@ -154,7 +180,7 @@ export default function SettingsPage() {
 
         <Section title="Seguridad" description="Actualiza tu contraseña de acceso."><PasswordForm /></Section>
 
-        <Section title="Datos" description="Todo se guarda en este navegador (localStorage). No hay servidor ni base de datos.">
+        <Section title="Datos" description={USE_API ? 'Tus datos se guardan de forma segura en tu cuenta y están disponibles en cualquier dispositivo.' : 'Todo se guarda en este navegador (localStorage). No hay servidor ni base de datos.'}>
           <div className="max-w-xl space-y-3">
             <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl border border-line p-3.5">
               <div><p className="text-[13.5px] font-semibold text-ink">Exportar mis datos</p><p className="text-[12.5px] text-ink-2">Descarga categorías, conceptos, movimientos y presupuestos en JSON.</p></div>

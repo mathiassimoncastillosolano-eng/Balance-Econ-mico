@@ -1,31 +1,45 @@
-import { useSyncExternalStore } from 'react'
+import { useMemo, useSyncExternalStore } from 'react'
 
 export interface ChartTheme {
   dark: boolean
   income: string
   expense: string
   brand: string
+  /** Realce sobre fondos profundos (portada, barra lateral). */
+  onDeep: string
   grid: string
   axis: string
   surface: string
   ink: string
 }
 
-const LIGHT: ChartTheme = {
-  dark: false, income: '#059669', expense: '#E84E44', brand: '#2F6BFF', grid: '#E6EBF3', axis: '#7A86A0', surface: '#FFFFFF', ink: '#0A1B3D',
-}
-const DARK: ChartTheme = {
-  dark: true, income: '#26D6A3', expense: '#FF7568', brand: '#548AFF', grid: '#1E2C4E', axis: '#6C7B9C', surface: '#0C162C', ink: '#E8EEFA',
-}
-
 function subscribe(cb: () => void): () => void {
   const observer = new MutationObserver(cb)
-  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class'] })
+  observer.observe(document.documentElement, { attributes: true, attributeFilter: ['class', 'data-accent'] })
   return () => observer.disconnect()
 }
 
-/** Paleta de gráficos sincronizada con el tema activo (Recharts necesita colores resueltos). */
+const snapshot = (): string => {
+  const el = document.documentElement
+  return `${el.classList.contains('dark') ? 'd' : 'l'}|${el.dataset.accent ?? 'azul'}`
+}
+
+/** Lee una variable de diseño (canales RGB) y la devuelve como color resuelto para Recharts. */
+function token(name: string): string {
+  const [r, g, b] = getComputedStyle(document.documentElement).getPropertyValue(name).trim().split(/\s+/)
+  return `rgb(${r} ${g} ${b})`
+}
+
+/** Paleta de gráficos sincronizada con el tema y el acento activos (Recharts necesita colores resueltos). */
 export function useChartTheme(): ChartTheme {
-  const dark = useSyncExternalStore(subscribe, () => document.documentElement.classList.contains('dark'), () => false)
-  return dark ? DARK : LIGHT
+  const key = useSyncExternalStore(subscribe, snapshot, () => 'l|azul')
+  // `key` cambia cuando cambian tema o acento; las variables CSS ya están aplicadas en ese momento.
+  return useMemo<ChartTheme>(() => {
+    void key
+    return {
+      dark: key.startsWith('d'),
+      income: token('--income'), expense: token('--expense'), brand: token('--brand'), onDeep: token('--on-deep'),
+      grid: token('--line'), axis: token('--ink-3'), surface: token('--surface'), ink: token('--ink'),
+    }
+  }, [key])
 }
