@@ -1,7 +1,14 @@
 # MONIQ — Inteligencia financiera personal
 
 Reconstrucción web (React + TypeScript) de la antigua aplicación JavaFX *appEconomy*.
-**Solo frontend**: sin backend ni base de datos. Todo funciona con datos mock, servicios simulados y `localStorage`.
+Frontend + **backend Go** (`backend/`) + **base de datos Supabase** (`database/`). Sin `VITE_API_URL` el frontend sigue funcionando con datos mock en `localStorage`.
+
+### Con backend real
+1. Ejecuta `database/001_schema.sql` en el SQL Editor de Supabase.
+2. Configura `backend/.env` (ver `backend/.env.example`) y arranca: `cd backend && go run ./cmd/api`.
+3. Crea `.env` en la raíz con `VITE_API_URL=http://localhost:8080` y ejecuta `npm run dev`.
+
+Detalle en `backend/README.md` y `database/README.md`.
 
 ## Ejecutar
 
