@@ -1,114 +1,144 @@
-import { motion, useReducedMotion } from 'framer-motion'
-import { ArrowDownRight, ArrowUpRight } from 'lucide-react'
+import { animate, AnimatePresence, motion, useMotionValue, useReducedMotion } from 'framer-motion'
+import { ArrowDownRight, ArrowUpRight, Check } from 'lucide-react'
+import { useEffect, useState } from 'react'
 import { Logo } from '@/components/brand/Logo'
 
-const BARS = [38, 62, 48, 80, 56, 92, 70]
-const EASE = [0.2, 0.8, 0.2, 1] as const
+const EASE = [0.16, 1, 0.3, 1] as const
+const DAYS = ['L', 'M', 'M', 'J', 'V', 'S', 'D']
+const BASE = [0.34, 0.58, 0.42, 0.86, 0.5, 0.72, 0.26]
+const CAP = 240
+const FEED = [
+  { name: 'Sueldo mensual', note: 'Ingreso de hoy', amount: '+ S/ 4,800', up: true },
+  { name: 'Supermercado', note: 'Egreso de ayer', amount: '- S/ 229', up: false },
+  { name: 'Alquiler', note: 'Egreso del 1', amount: '- S/ 1,350', up: false },
+  { name: 'Freelance', note: 'Ingreso del lunes', amount: '+ S/ 980', up: true },
+] as const
+const HEADLINE = ['Cada', 'sol', 'en', 'su', 'lugar.']
 
-/** Anillo que se dibuja: participación de gastos. */
-function Ring({ reduce }: { reduce: boolean }) {
-  const r = 38
-  const c = 2 * Math.PI * r
-  const parts = [
-    { share: 0.42, color: 'rgb(var(--on-deep))' },
-    { share: 0.27, color: '#F59E5B' },
-    { share: 0.19, color: '#5EEAD4' },
-    { share: 0.12, color: '#F472B6' },
-  ]
-  let offset = 0
-  return (
-    <svg viewBox="0 0 100 100" className="h-full w-full -rotate-90">
-      <circle cx="50" cy="50" r={r} fill="none" stroke="rgb(255 255 255 / .08)" strokeWidth="9" />
-      {parts.map((p, i) => {
-        const len = p.share * c - 3
-        const el = (
-          <motion.circle
-            key={i} cx="50" cy="50" r={r} fill="none" stroke={p.color} strokeWidth="9" strokeLinecap="round"
-            strokeDashoffset={-offset}
-            initial={reduce ? false : { strokeDasharray: `0 ${c}` }} animate={{ strokeDasharray: `${len} ${c}` }}
-            transition={{ delay: 0.5 + i * 0.18, duration: 0.9, ease: EASE }}
-          />
-        )
-        offset += p.share * c
-        return el
-      })}
-    </svg>
-  )
+const level = (i: number, tick: number): number => Math.min(0.95, Math.max(0.14, BASE[i] + 0.2 * Math.sin(tick * 1.25 + i * 1.7)))
+const fmt = (v: number): string => `S/ ${Math.round(v).toLocaleString('en-US')}`
+
+function Counter({ value, instant }: { value: number; instant: boolean }) {
+  const mv = useMotionValue(value)
+  const [txt, setTxt] = useState(fmt(value))
+  useEffect(() => {
+    if (instant) return undefined
+    const ctl = animate(mv, value, { duration: 1.4, ease: EASE })
+    const off = mv.on('change', (v) => setTxt(fmt(v)))
+    return () => { ctl.stop(); off() }
+  }, [value, instant, mv])
+  return <span className="num">{instant ? fmt(value) : txt}</span>
 }
 
-/** Panel de identidad: escena animada con las piezas del sistema (flujo, categorías, saldo). */
+/** Panel de identidad del acceso: la semana como un pastillero que se llena, con monedas que caen y un movimiento que entra. */
 export function BrandPanel() {
   const reduce = !!useReducedMotion()
-  const rise = (delay: number) => ({
-    initial: reduce ? false as const : { opacity: 0, y: 24, scale: 0.96 },
-    animate: { opacity: 1, y: 0, scale: 1 },
-    transition: { delay, duration: 0.7, ease: EASE },
-  })
+  const [tick, setTick] = useState(0)
+
+  useEffect(() => {
+    if (reduce) return undefined
+    const id = window.setInterval(() => setTick((t) => t + 1), 2800)
+    return () => window.clearInterval(id)
+  }, [reduce])
+
+  const levels = DAYS.map((_, i) => level(i, tick))
+  const total = levels.reduce((a, l) => a + l * CAP, 0)
+  const drop = tick % 7
+  const feed = FEED[tick % FEED.length]
 
   return (
-    <aside className="ledger-lines relative hidden overflow-hidden bg-deep text-white lg:flex lg:flex-col lg:justify-between lg:p-12 xl:p-14" aria-label="Acerca de MONIQ">
-      {/* Resplandor de acento, estático y sutil */}
-      <div aria-hidden className="pointer-events-none absolute -right-32 top-1/3 h-[420px] w-[420px] rounded-full opacity-[0.16] blur-[110px]" style={{ background: 'rgb(var(--on-deep))' }} />
+    <aside className="relative hidden flex-col justify-between overflow-hidden bg-deep p-12 text-white lg:flex xl:p-14" aria-label="Acerca de MONIQ">
+      {/* Aurora: luz del acento que deriva despacio. */}
+      <div aria-hidden className="pointer-events-none absolute inset-0">
+        <motion.div
+          className="absolute -left-[18%] -top-[22%] h-[70%] w-[75%] rounded-full opacity-60 blur-3xl"
+          style={{ background: 'radial-gradient(closest-side, rgb(var(--brand) / .55), transparent)' }}
+          animate={reduce ? undefined : { x: [0, 60, -20, 0], y: [0, 40, 70, 0] }} transition={{ duration: 22, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <motion.div
+          className="absolute -bottom-[25%] -right-[20%] h-[75%] w-[80%] rounded-full opacity-50 blur-3xl"
+          style={{ background: 'radial-gradient(closest-side, rgb(var(--on-deep) / .32), transparent)' }}
+          animate={reduce ? undefined : { x: [0, -70, 10, 0], y: [0, -40, -10, 0] }} transition={{ duration: 26, repeat: Infinity, ease: 'easeInOut' }}
+        />
+        <div className="ledger-lines absolute inset-0 opacity-60" />
+      </div>
 
-      <Logo size={40} tone="onDark" className="relative" />
+      <div className="relative"><Logo size={38} tone="onDark" /></div>
 
       <div className="relative">
-        <motion.p {...rise(0.05)} className="eyebrow !text-on-deep">Finanzas personales</motion.p>
-        <motion.h2 {...rise(0.12)} className="mt-5 font-display text-[3rem] font-semibold leading-[1.04] tracking-[-0.02em] xl:text-[3.5rem]">
-          Cada sol<br />en su lugar<span className="text-on-deep">.</span>
-        </motion.h2>
-        <motion.p {...rise(0.2)} className="mt-4 max-w-sm text-[15px] leading-relaxed text-white/65">
-          Registra lo que entra y lo que sale, ponle límite a cada gasto y mira tu mes completo de un vistazo.
+        <h2 className="max-w-[12ch] font-display text-[3.4rem] font-bold leading-[1.02] tracking-[-0.035em] xl:text-[4.2rem]" aria-label="Cada sol en su lugar.">
+          {HEADLINE.map((w, i) => (
+            <motion.span
+              key={w + i} aria-hidden className={`mr-[0.22em] inline-block ${i === HEADLINE.length - 1 ? 'text-on-deep' : ''}`}
+              initial={reduce ? false : { opacity: 0, y: 26, filter: 'blur(8px)' }} animate={{ opacity: 1, y: 0, filter: 'blur(0px)' }}
+              transition={{ delay: 0.15 + i * 0.09, duration: 0.8, ease: EASE }}
+            >{w}</motion.span>
+          ))}
+        </h2>
+        <motion.p
+          className="mt-5 max-w-[36ch] text-[17px] leading-snug text-white/70"
+          initial={reduce ? false : { opacity: 0, y: 12 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.75, duration: 0.7, ease: EASE }}
+        >
+          Registra lo que entra y lo que sale. Cada día tiene su compartimento y su tope.
         </motion.p>
       </div>
 
-      {/* Escena */}
-      <div aria-hidden className="relative mx-auto h-[330px] w-full max-w-[520px] xl:h-[360px]">
-        {/* Tarjeta principal: flujo semanal */}
-        <motion.div {...rise(0.35)} className="absolute left-0 top-0 w-[58%] rounded-2xl border border-white/10 bg-white/[0.06] p-5 shadow-[0_20px_60px_-20px_rgb(0_0_0/.6)]">
-          <div className="flex items-center justify-between">
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">Flujo semanal</p>
-            <span className="num rounded-full bg-white/10 px-2 py-0.5 text-[11px] font-semibold text-on-deep">+12%</span>
-          </div>
-          <p className="num mt-2 font-display text-[1.9rem] font-semibold leading-none">S/ 3,277.66</p>
-          <div className="mt-5 flex h-[92px] items-end gap-2">
-            {BARS.map((h, i) => (
-              <motion.div
-                key={i} className="flex-1 rounded-t-md"
-                style={{ background: i === 5 ? 'rgb(var(--on-deep))' : 'rgb(255 255 255 / .16)', transformOrigin: 'bottom' }}
-                initial={reduce ? false : { scaleY: 0 }} animate={{ scaleY: 1, height: `${h}%` }}
-                transition={{ delay: 0.7 + i * 0.07, duration: 0.7, ease: EASE }}
-              />
+      <motion.div
+        aria-hidden className="relative"
+        initial={reduce ? false : { opacity: 0, y: 24 }} animate={{ opacity: 1, y: 0 }} transition={{ delay: 0.5, duration: 0.9, ease: EASE }}
+      >
+        <div className="mb-3 flex items-end justify-between">
+          <span className="text-[13px] font-medium text-white/60">Gastado esta semana</span>
+          <span className="font-display text-[1.7rem] font-bold leading-none tracking-[-0.02em]"><Counter value={total} instant={reduce} /></span>
+        </div>
+
+        <div className="relative rounded-[22px] bg-white/[.05] p-2.5 ring-1 ring-white/10 backdrop-blur-sm">
+          <div className="grid grid-cols-7 gap-2">
+            {DAYS.map((d, i) => (
+              <div key={i} className="relative h-[168px] overflow-hidden rounded-[14px] bg-white/[.07] ring-1 ring-white/10 xl:h-[184px]">
+                <span className="mono absolute left-2 top-1.5 z-10 text-[12px] font-medium text-white/70">{d}</span>
+                <span className="absolute inset-x-0 top-[15%] z-10 border-t border-dashed border-white/25" />
+                <motion.div
+                  className="plastic theme-light absolute inset-x-1.5 bottom-1.5 top-1.5 origin-bottom rounded-[10px]"
+                  style={{ ['--t' as string]: `var(--color-plastic-${i + 1})`, ['--g' as string]: 'rgb(255 255 255 / .55)' }}
+                  initial={reduce ? false : { scaleY: 0 }} animate={{ scaleY: levels[i] }}
+                  transition={{ duration: 1.5, ease: EASE, delay: tick === 0 ? 0.6 + i * 0.07 : 0 }}
+                />
+              </div>
             ))}
           </div>
-        </motion.div>
 
-        {/* Anillo de categorías */}
-        <motion.div {...rise(0.55)} className="absolute right-0 top-[22px] w-[37%] rounded-2xl border border-white/10 bg-white/[0.06] p-4 shadow-[0_20px_60px_-20px_rgb(0_0_0/.6)]">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">Por categoría</p>
-          <div className="relative mx-auto mt-3 h-[88px] w-[88px]">
-            <Ring reduce={reduce} />
-            <p className="num absolute inset-0 grid place-items-center font-display text-[1.05rem] font-semibold">42%</p>
-          </div>
-        </motion.div>
+          {!reduce && tick > 0 && (
+            <motion.span
+              key={tick}
+              className="mono absolute top-0 z-20 grid h-7 w-7 -translate-x-1/2 place-items-center rounded-full bg-on-deep text-[11px] font-semibold text-deep shadow-lift"
+              style={{ left: `calc(10px + (100% - 20px) * ${(drop + 0.5) / 7})` }}
+              initial={{ y: -26, opacity: 0, scale: 0.7 }} animate={{ y: [-26, 70, 70], opacity: [0, 1, 0], scale: [0.7, 1, 0.6] }}
+              transition={{ duration: 1.1, ease: 'easeIn', times: [0, 0.75, 1] }}
+            >S/</motion.span>
+          )}
+        </div>
 
-        {/* Movimientos que aparecen */}
-        <motion.div {...rise(0.85)} className="absolute bottom-[62px] left-0 w-[60%] animate-float rounded-xl border border-white/10 bg-deep-2/90 px-4 py-3 shadow-[0_16px_40px_-16px_rgb(0_0_0/.7)]">
-          <div className="flex items-center gap-3">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#3ECF9E]/15 text-[#6FE0B8]"><ArrowUpRight className="h-4 w-4" /></span>
-            <div className="min-w-0 flex-1"><p className="text-[13px] font-semibold">Sueldo mensual</p><p className="text-[11px] text-white/45">Ingreso · hoy</p></div>
-            <p className="num text-[13px] font-semibold text-[#6FE0B8]">+ S/ 4,800</p>
-          </div>
-        </motion.div>
-
-        <motion.div {...rise(1.05)} className="absolute bottom-0 right-0 w-[60%] animate-float-slow rounded-xl border border-white/10 bg-deep-2/90 px-4 py-3 shadow-[0_16px_40px_-16px_rgb(0_0_0/.7)]">
-          <div className="flex items-center gap-3">
-            <span className="grid h-8 w-8 place-items-center rounded-lg bg-[#FF7A6C]/15 text-[#FF9C90]"><ArrowDownRight className="h-4 w-4" /></span>
-            <div className="min-w-0 flex-1"><p className="text-[13px] font-semibold">Supermercado</p><p className="text-[11px] text-white/45">Egreso · ayer</p></div>
-            <p className="num text-[13px] font-semibold text-white/75">− S/ 229</p>
-          </div>
-        </motion.div>
-      </div>
+        <div className="mt-3 h-[68px]">
+          <AnimatePresence mode="wait">
+            <motion.div
+              key={feed.name}
+              className="flex items-center gap-3 rounded-2xl bg-white/[.07] px-4 py-3 ring-1 ring-white/12"
+              initial={reduce ? false : { opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} exit={reduce ? undefined : { opacity: 0, y: -10 }} transition={{ duration: 0.45, ease: EASE }}
+            >
+              <span className={`grid h-9 w-9 shrink-0 place-items-center rounded-xl ${feed.up ? 'bg-income/25 text-white' : 'bg-expense/25 text-white'}`}>
+                {feed.up ? <ArrowUpRight className="h-[18px] w-[18px]" /> : <ArrowDownRight className="h-[18px] w-[18px]" />}
+              </span>
+              <div className="min-w-0 flex-1">
+                <p className="truncate text-[14px] font-semibold">{feed.name}</p>
+                <p className="mono text-[11.5px] text-white/55">{feed.note}</p>
+              </div>
+              <span className="num text-[14px] font-semibold">{feed.amount}</span>
+              <span className="grid h-6 w-6 place-items-center rounded-full bg-on-deep text-deep"><Check className="h-3.5 w-3.5" strokeWidth={3} /></span>
+            </motion.div>
+          </AnimatePresence>
+        </div>
+      </motion.div>
     </aside>
   )
 }

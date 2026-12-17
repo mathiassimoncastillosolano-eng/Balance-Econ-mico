@@ -14,6 +14,7 @@ import { ServiceError } from '@/services'
 import { useAuthStore } from '@/stores/authStore'
 import { notify } from '@/utils/notify'
 import { BrandPanel } from './BrandPanel'
+import { GoogleButton } from './GoogleButton'
 import { ForgotPasswordModal } from './ForgotPasswordModal'
 import { loginSchema, registerSchema, type LoginValues, type RegisterValues } from './schemas'
 
@@ -67,16 +68,10 @@ function LoginForm({ onForgot, presetEmail }: { onForgot: () => void; presetEmai
         Iniciar sesión <ArrowRight className="h-4 w-4" />
       </Button>
 
-      <div className="rounded-2xl border border-dashed border-line-strong bg-surface-2/70 p-4">
-        <div className="flex items-start gap-3">
-          <span className="grid h-9 w-9 shrink-0 place-items-center rounded-lg bg-brand-soft text-brand-ink"><Sparkles className="h-[18px] w-[18px]" /></span>
-          <div className="min-w-0 flex-1">
-            <p className="text-[13px] font-bold text-ink">Cuenta de demostración</p>
-            <p className="num mt-0.5 break-all text-[12.5px] text-ink-2">{APP_CONFIG.demoCredentials.email}</p>
-            <p className="num text-[12.5px] text-ink-2">{APP_CONFIG.demoCredentials.password}</p>
-          </div>
-          <Button size="sm" variant="soft" onClick={fillDemo}>Usar</Button>
-        </div>
+      <div className="flex items-center gap-3 rounded-xl bg-brand-soft/60 px-3.5 py-2.5">
+        <Sparkles className="h-4 w-4 shrink-0 text-brand-ink" aria-hidden />
+        <p className="min-w-0 flex-1 truncate text-[12.5px] text-ink-2"><span className="font-semibold text-ink">Cuenta de demostración</span> {APP_CONFIG.demoCredentials.email}</p>
+        <button type="button" onClick={fillDemo} className="rounded-lg px-2.5 py-1 text-[12.5px] font-semibold text-brand-ink hover:bg-brand/10">Usar</button>
       </div>
     </form>
   )
@@ -136,12 +131,14 @@ export default function LoginPage() {
       <BrandPanel />
       <main className="relative flex flex-col justify-center px-5 py-10 pt-[max(2.5rem,env(safe-area-inset-top))] sm:px-10 lg:px-14 xl:px-24">
         <div className="pointer-events-none absolute inset-x-0 top-0 h-64 bg-gradient-to-b from-brand/10 to-transparent lg:hidden" aria-hidden />
+        <div className="pointer-events-none absolute -right-24 -top-24 hidden h-72 w-72 rounded-full bg-brand/10 blur-3xl lg:block" aria-hidden />
         <motion.div initial={{ opacity: 0, y: 14 }} animate={{ opacity: 1, y: 0 }} transition={{ duration: 0.5, ease: [0.2, 0.8, 0.2, 1] }} className="relative mx-auto w-full max-w-[440px]">
           <Logo size={40} className="mb-8 lg:hidden" />
           <h1 className="text-[1.9rem] font-extrabold leading-tight text-ink">{mode === 'login' ? 'Bienvenido de vuelta' : 'Crea tu cuenta'}</h1>
           <p className="mb-7 mt-2 text-[14.5px] leading-relaxed text-ink-2">
             {mode === 'login' ? 'Ingresa para ver cómo van tus finanzas hoy.' : 'Empieza a ordenar tus finanzas en menos de un minuto.'}
           </p>
+          <GoogleButton mode={mode} />
           <Segmented
             ariaLabel="Acceso" fullWidth className="mb-7" value={mode} onChange={setMode}
             options={[{ value: 'login', label: 'Iniciar sesión' }, { value: 'register', label: 'Crear cuenta' }]}
