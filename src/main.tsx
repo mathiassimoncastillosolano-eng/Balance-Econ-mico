@@ -1,5 +1,5 @@
-import '@fontsource-variable/inter'
-import '@fontsource-variable/manrope'
+import '@fontsource-variable/instrument-sans'
+import '@fontsource-variable/fraunces'
 import { StrictMode } from 'react'
 import { createRoot } from 'react-dom/client'
 import { AppProviders } from '@/app/providers/AppProviders'
