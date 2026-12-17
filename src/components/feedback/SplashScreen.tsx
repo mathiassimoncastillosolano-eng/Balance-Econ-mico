@@ -114,16 +114,16 @@ export function SplashScreen({ durationMs = APP_CONFIG.minLoaderMs, onExited, on
         >
           <motion.div
             aria-hidden
-            className="absolute inset-0 rounded-[28px] bg-deep ring-1 ring-white/15"
+            className="absolute inset-0 rounded-[28px] bg-deep ring-1 ring-on-deep/25"
           />
-          <svg width="84" height="84" viewBox="0 0 48 48" fill="none" className="relative">
+          <svg width="84" height="84" viewBox="0 0 48 48" fill="none" className="relative" aria-hidden>
             <defs>
               <linearGradient id="splash-r" x1="24" y1="10" x2="38" y2="38" gradientUnits="userSpaceOnUse">
                 <stop style={{ stopColor: 'rgb(var(--on-deep))' }} /><stop offset="1" style={{ stopColor: 'rgb(var(--on-deep))' }} />
               </linearGradient>
             </defs>
             <motion.path
-              d={MARK_PATHS.left} stroke="#fff" strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round"
+              d={MARK_PATHS.left} stroke="rgb(var(--on-deep))" strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round"
               initial={{ pathLength: 0 }} animate={{ pathLength: 1 }}
               transition={{ delay: 0.35, duration: 0.8, ease: 'easeInOut' }}
             />
@@ -133,7 +133,7 @@ export function SplashScreen({ durationMs = APP_CONFIG.minLoaderMs, onExited, on
               transition={{ delay: 1.0, duration: 0.8, ease: 'easeInOut' }}
             />
             <motion.circle
-              {...MARK_PATHS.node} fill="#19D3A2"
+              {...MARK_PATHS.node} fill="rgb(var(--on-deep))"
               initial={{ scale: 0, opacity: 0 }} animate={{ scale: 1, opacity: 1 }}
               style={{ transformOrigin: '35.5px 11.5px' }}
               transition={{ delay: 1.7, type: 'spring', stiffness: 260, damping: 14 }}
@@ -142,7 +142,7 @@ export function SplashScreen({ durationMs = APP_CONFIG.minLoaderMs, onExited, on
         </motion.div>
 
         {/* Wordmark con aparición escalonada */}
-        <div className="mt-8 flex font-display text-[2.1rem] font-semibold leading-none tracking-[0.2em]" aria-hidden>
+        <div className="mt-8 flex font-display text-[2.1rem] font-semibold leading-none" aria-hidden>
           {'MONIQ'.split('').map((ch, i) => (
             <motion.span
               key={i}
@@ -157,7 +157,7 @@ export function SplashScreen({ durationMs = APP_CONFIG.minLoaderMs, onExited, on
         </div>
         <motion.p
           initial={{ opacity: 0 }} animate={{ opacity: 0.6 }} transition={{ delay: 1.6, duration: 0.6 }}
-          className="mt-3 text-[11px] font-medium uppercase tracking-[0.32em] text-white/60"
+          className="mt-3 text-[11px] font-medium text-white/60"
         >
           {APP_CONFIG.tagline}
         </motion.p>

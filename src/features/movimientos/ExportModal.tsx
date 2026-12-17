@@ -116,7 +116,7 @@ export function ExportModal({ open, onOpenChange, count, filterChips, buildDatas
               <label
                 key={f.id}
                 className={cn(
-                  'group relative flex cursor-pointer items-center gap-3.5 rounded-xl border p-3.5 transition-all duration-150',
+                  'group relative flex cursor-pointer items-center gap-3.5 rounded-xl border p-3.5 transition-colors duration-150',
                   selected ? 'border-brand bg-brand-soft/50 shadow-soft' : 'border-line hover:border-line-strong hover:bg-surface-2',
                   busy && 'pointer-events-none opacity-60',
                   'focus-within:ring-4 focus-within:ring-brand/15',
@@ -135,9 +135,9 @@ export function ExportModal({ open, onOpenChange, count, filterChips, buildDatas
                 </span>
                 <span
                   aria-hidden
-                  className={cn('grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-2 transition-all duration-150', selected ? 'border-brand bg-brand text-white' : 'border-line-strong')}
+                  className={cn('grid h-[22px] w-[22px] shrink-0 place-items-center rounded-full border-2 transition-colors duration-150', selected ? 'border-brand bg-brand text-white' : 'border-line-strong')}
                 >
-                  <Check className={cn('h-3 w-3 transition-all duration-150', selected ? 'scale-100 opacity-100' : 'scale-50 opacity-0')} strokeWidth={3.2} />
+                  <Check className={cn('h-3 w-3 transition-colors duration-150', selected ? 'scale-100 opacity-100' : 'scale-50 opacity-0')} strokeWidth={3.2} />
                 </span>
               </label>
             )
@@ -159,7 +159,7 @@ export function ExportModal({ open, onOpenChange, count, filterChips, buildDatas
           {status && status !== 'error' && (
             <div className={cn('flex animate-fade-in items-center gap-3 rounded-xl px-3.5 py-3 text-[13px] font-medium', status === 'done' ? 'bg-income-soft text-income' : 'bg-brand-soft text-brand-ink')}>
               {status === 'done' ? <CircleCheck className="h-[18px] w-[18px] shrink-0" /> : <Loader2 className="h-[18px] w-[18px] shrink-0 animate-spin" />}
-              <span>{PHASE_TEXT[status]}{status !== 'done' && <span className="font-normal text-ink-2"> · {info.name}</span>}</span>
+              <span>{PHASE_TEXT[status]}{status !== 'done' && <span className="font-normal text-ink-2">: {info.name}</span>}</span>
             </div>
           )}
           {status === 'error' && (

@@ -24,7 +24,7 @@ interface MarkProps {
 export function LogoMark({ size = 36, variant = 'badge', tone = 'default', className }: MarkProps) {
   const uid = useId().replace(/:/g, '')
   const badge = variant === 'badge'
-  const leftStroke = badge || tone === 'onDark' ? '#FFFFFF' : 'rgb(var(--ink))'
+  const leftStroke = badge || tone === 'onDark' ? 'rgb(var(--on-deep))' : 'rgb(var(--ink))'
   return (
     <svg
       width={size} height={size} viewBox="0 0 48 48" fill="none" role="img" aria-label="MONIQ"
@@ -39,10 +39,10 @@ export function LogoMark({ size = 36, variant = 'badge', tone = 'default', class
         </linearGradient>
       </defs>
       {badge && <rect width="48" height="48" rx="13" fill={`url(#bg-${uid})`} />}
-      {badge && <rect x="0.5" y="0.5" width="47" height="47" rx="12.5" stroke="white" strokeOpacity="0.12" />}
+      {badge && <rect x="0.5" y="0.5" width="47" height="47" rx="12.5" style={{ stroke: 'rgb(var(--on-deep))' }} strokeOpacity="0.25" />}
       <path d={MARK_PATHS.left} stroke={leftStroke} strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round" />
       <path d={MARK_PATHS.right} stroke={`url(#rg-${uid})`} strokeWidth="4.6" strokeLinecap="round" strokeLinejoin="round" />
-      <circle {...MARK_PATHS.node} fill="#19D3A2" />
+      <circle {...MARK_PATHS.node} style={{ fill: 'rgb(var(--on-deep))' }} />
     </svg>
   )
 }
@@ -52,7 +52,7 @@ interface WordmarkProps { className?: string; tone?: 'default' | 'onDark' }
 export function Wordmark({ className, tone = 'default' }: WordmarkProps) {
   return (
     <span
-      className={cn('font-display font-semibold leading-none tracking-[0.16em]', tone === 'onDark' ? 'text-white' : 'text-ink', className)}
+      className={cn('font-display font-bold leading-none', tone === 'onDark' ? 'text-white' : 'text-ink', className)}
       aria-label="MONIQ"
     >
       MON<span className={tone === 'onDark' ? 'text-on-deep' : 'text-brand'}>IQ</span>

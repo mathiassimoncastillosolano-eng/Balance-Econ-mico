@@ -14,7 +14,7 @@ export function MovementRow({ tx, onClick }: { tx: ResolvedTransaction; onClick:
         <CategoryIcon category={tx.category} size="md" />
         <div className="min-w-0 flex-1">
           <p className="truncate text-[14px] font-semibold text-ink">{tx.concept.name}</p>
-          <p className="truncate text-[12.5px] text-ink-2">{tx.category.name} · {formatShortDate(tx.date)}</p>
+          <p className="truncate text-[12.5px] text-ink-2">{tx.category.name}, {formatShortDate(tx.date)}</p>
         </div>
         <Amount value={tx.amount} type={tx.type} className="shrink-0 text-[14px]" />
       </button>

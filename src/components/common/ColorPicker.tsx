@@ -20,7 +20,7 @@ export function ColorPicker({ value, onChange }: { value: string; onChange: (col
       })}
       <label
         className={cn('relative grid h-8 w-8 cursor-pointer place-items-center overflow-hidden rounded-full border border-dashed border-line-strong text-[10px] font-bold text-ink-3 hover:scale-110', custom && 'ring-2 ring-ink ring-offset-2 ring-offset-surface')}
-        style={custom ? { backgroundColor: value, color: '#fff' } : undefined}
+        style={custom ? { backgroundColor: value, color: 'rgb(var(--surface))' } : undefined}
         title="Color personalizado"
       >
         {custom ? <Check className="h-4 w-4" strokeWidth={3} /> : '+'}

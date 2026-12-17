@@ -124,7 +124,7 @@ export function ConceptPicker({ type, value, amount, onSelect, onClear, invalid 
             {categories.map((c) => (
               <button
                 key={c.id} type="button" disabled={busy} onClick={() => void createIn(c)}
-                className="flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-3.5 text-[13px] font-semibold text-ink transition-all hover:border-brand hover:shadow-soft disabled:opacity-60"
+                className="flex items-center gap-2 rounded-full border border-line bg-surface py-1.5 pl-1.5 pr-3.5 text-[13px] font-semibold text-ink transition-colors hover:border-brand hover:shadow-soft disabled:opacity-60"
               >
                 <CategoryIcon category={c} size="xs" className="!rounded-full" /> {c.name}
               </button>
@@ -183,7 +183,7 @@ export function ConceptPicker({ type, value, amount, onSelect, onClear, invalid 
               className={cn('flex w-full items-center gap-3 rounded-lg px-2.5 py-2 text-left text-brand-ink transition-colors', cursor === filtered.length ? 'bg-brand-soft' : 'hover:bg-brand-soft')}
             >
               <span className="grid h-7 w-7 place-items-center rounded-lg bg-brand/15"><Plus className="h-4 w-4" /></span>
-              <span className="text-[13.5px] font-semibold">Crear concepto «{query.trim()}»</span>
+              <span className="text-[13.5px] font-semibold">Crear concepto: {query.trim()}</span>
             </button>
           </li>
         )}

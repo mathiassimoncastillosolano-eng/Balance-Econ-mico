@@ -27,17 +27,16 @@ function greeting(): string {
   return h < 12 ? 'Buenos días' : h < 19 ? 'Buenas tardes' : 'Buenas noches'
 }
 
-function HeroStat({ label, value, change, inverse, tone }: {
-  label: string; value: string; change: number | null; inverse?: boolean; tone: 'income' | 'expense' | 'neutral'
+function HeroStat({ label, value, change, inverse }: {
+  label: string; value: string; change: number | null; inverse?: boolean
 }) {
   return (
     <div className="min-w-0 flex-1 px-1 py-4 sm:px-5 sm:py-1">
-      <div className="flex items-center gap-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/50">
-        <span aria-hidden className={cn('h-1.5 w-1.5 rounded-full', tone === 'income' ? 'bg-[#4FD6A8]' : tone === 'expense' ? 'bg-[#FF8A7C]' : 'bg-on-deep')} />
+      <div className="flex items-center gap-2 text-[12.5px] font-medium text-white/60">
         {label}
       </div>
-      <p className="num mt-2.5 whitespace-nowrap font-display text-[1.45rem] font-semibold leading-none text-white xl:text-[1.65rem]">{value}</p>
-      <div className="mt-2.5 flex items-center gap-2"><VariationChip value={change} inverse={inverse} /><span className="text-[11.5px] text-white/40">vs. anterior</span></div>
+      <p className="num mt-2.5 whitespace-nowrap font-display text-[1.45rem] font-bold leading-none text-white xl:text-[1.65rem]">{value}</p>
+      <div className="mt-2.5 flex items-center gap-2"><VariationChip value={change} inverse={inverse} /><span className="text-[11.5px] text-white/55">vs. anterior</span></div>
     </div>
   )
 }
@@ -61,26 +60,24 @@ export default function DashboardPage() {
   return (
     <div className="space-y-6 lg:space-y-8">
       <PageHeader
-        eyebrow={formatDate(new Date().toISOString().slice(0, 10), "EEEE d 'de' MMMM")}
         title={`${greeting()}, ${user?.name.split(' ')[0] ?? ''}`}
-        description={`Resumen del periodo · ${periodLabel(stats.range)}`}
+        description={`${formatDate(new Date().toISOString().slice(0, 10), "EEEE d 'de' MMMM")}. Resumen del periodo: ${periodLabel(stats.range)}`}
         actions={<div className="w-full sm:w-auto"><PeriodSelect /></div>}
       />
 
       {/* Portada: saldo disponible + indicadores del periodo (papel pautado sobre tinta) */}
-      <section className="ledger-lines relative overflow-hidden rounded-2xl bg-deep p-5 text-white shadow-lift sm:p-8" aria-label="Resumen financiero">
-        <div aria-hidden className="absolute inset-y-0 left-5 w-px bg-on-deep/25 sm:left-8" />
-        <div className="relative grid gap-8 pl-4 sm:pl-6 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.5fr)] xl:items-end">
+      <section className="relative overflow-hidden rounded-2xl bg-deep p-5 text-white shadow-lift sm:p-6" aria-label="Resumen financiero">
+        <div className="relative grid gap-8 xl:grid-cols-[minmax(0,0.9fr)_minmax(0,1.5fr)] xl:items-end">
           <div>
-            <p className="eyebrow !text-white/50">Dinero disponible</p>
-            <p className="num mt-3 break-words font-display text-[2.7rem] font-semibold leading-none tracking-tight sm:text-[3.4rem]">{money(stats.availableBalance, { compact: false })}</p>
-            <p className="mt-2 text-[13px] text-white/50">Saldo acumulado hasta hoy</p>
+            <p className="eyebrow !text-white/60">Dinero disponible</p>
+            <p className="num mt-3 break-words font-display text-[2.1rem] font-bold leading-none tracking-[-0.03em] sm:text-[2.6rem]">{money(stats.availableBalance, { compact: false })}</p>
+            <p className="mt-2 text-[13px] text-white/60">Saldo acumulado hasta hoy</p>
             <div className="-mx-1 mt-4 h-[64px]"><Sparkline data={spark.length > 1 ? spark : [{ v: 0 }, { v: 0 }]} color={chart.onDeep} /></div>
           </div>
           <div className="grid divide-y divide-white/10 border-t border-white/15 px-0 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:pt-5">
-            <HeroStat label="Balance neto" value={money(totals.neto, { signed: true })} change={changes.neto} tone="neutral" />
-            <HeroStat label="Ingresos" value={money(totals.ingresos)} change={changes.ingresos} tone="income" />
-            <HeroStat label="Egresos" value={money(totals.egresos)} change={changes.egresos} inverse tone="expense" />
+            <HeroStat label="Balance neto" value={money(totals.neto, { signed: true })} change={changes.neto} />
+            <HeroStat label="Ingresos" value={money(totals.ingresos)} change={changes.ingresos} />
+            <HeroStat label="Egresos" value={money(totals.egresos)} change={changes.egresos} inverse />
           </div>
         </div>
       </section>
@@ -100,7 +97,7 @@ export default function DashboardPage() {
                   <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full" style={{ background: chart.expense }} />Egresos</span>
                 </div>
               </div>
-              <ChartFill min={296}><IncomeExpenseArea data={series} height="100%" /></ChartFill>
+              <ChartFill min={240}><IncomeExpenseArea data={series} height="100%" /></ChartFill>
             </section>
 
             <section className="panel p-5 sm:p-6">
@@ -111,7 +108,7 @@ export default function DashboardPage() {
                 <EmptyState compact icon={Wallet} title="Sin egresos" description="Aún no hay gastos en este periodo." />
               ) : (
                 <>
-                  <DonutChart size={190} centerLabel="Egresos" centerValue={totals.egresos} data={expenseByCategory.map((c) => ({ name: c.category.name, value: c.total, color: c.category.color }))} />
+                  <DonutChart size={172} centerLabel="Egresos" centerValue={totals.egresos} data={expenseByCategory.map((c) => ({ name: c.category.name, value: c.total, color: c.category.color }))} />
                   <ul className="mt-5 space-y-3">
                     {topCats.map((c) => (
                       <li key={c.category.id} className="flex items-center gap-3">

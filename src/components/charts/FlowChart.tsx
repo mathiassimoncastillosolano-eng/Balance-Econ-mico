@@ -153,7 +153,7 @@ export function BalanceArea({ data, height = 260 }: Common) {
 }
 
 /** Sparkline sin ejes para la portada del resumen. */
-export function Sparkline({ data, color = '#7DB4FF', height = 64 }: { data: { v: number }[]; color?: string; height?: number }) {
+export function Sparkline({ data, color = 'rgb(var(--brand))', height = 64 }: { data: { v: number }[]; color?: string; height?: number }) {
   const id = useId().replace(/:/g, '')
   return (
     <ResponsiveContainer width="100%" height={height}>

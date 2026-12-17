@@ -37,7 +37,7 @@ function BudgetRow({ s, onEdit, onDelete }: { s: BudgetStatus; onEdit: () => voi
         <span className={cn('num rounded-full px-2.5 py-1 text-[12px] font-bold', style.pill)}>{formatPercent(s.percent)}</span>
       </div>
       <div className="mt-4 h-2.5 overflow-hidden rounded-full bg-surface-3" role="progressbar" aria-valuenow={Math.round(s.percent)} aria-valuemin={0} aria-valuemax={100} aria-label={`Consumo de ${s.category.name}`}>
-        <div className={cn('h-full rounded-full transition-all duration-700', style.bar)} style={{ width: `${Math.min(100, s.percent)}%` }} />
+        <div className={cn('h-full rounded-full transition-colors duration-700', style.bar)} style={{ width: `${Math.min(100, s.percent)}%` }} />
       </div>
       <div className="mt-3 flex items-center justify-between gap-3">
         <p className={cn('flex items-center gap-1.5 text-[12.5px] font-semibold', s.state === 'over' ? 'text-expense' : s.state === 'warning' ? 'text-warn' : 'text-ink-2')}>
@@ -123,9 +123,9 @@ export default function BudgetsPage() {
             <div className="grid lg:grid-cols-[minmax(0,1.3fr)_minmax(0,1fr)]">
               <div className="p-5 sm:p-7">
                 <p className="eyebrow">Gastado en categorías presupuestadas</p>
-                <p className="num mt-2 font-display text-[2.4rem] font-extrabold leading-none text-ink sm:text-[2.9rem]">{money(totalSpent, { compact: false })}<span className="ml-2 inline-block whitespace-nowrap text-lg font-bold text-ink-3">/ {money(totalLimit)}</span></p>
-                <div className="mt-5 h-3 overflow-hidden rounded-full bg-surface-3"><div className={cn('h-full rounded-full transition-all duration-700', totalPct >= 100 ? 'bg-expense' : totalPct >= 80 ? 'bg-warn' : 'bg-brand')} style={{ width: `${Math.min(100, totalPct)}%` }} /></div>
-                <p className="mt-2.5 text-[13px] text-ink-2">{formatPercent(totalPct)} del total presupuestado{totalLimit - totalSpent >= 0 ? ` · quedan ${money(totalLimit - totalSpent, { compact: false })}` : ` · excedido por ${money(totalSpent - totalLimit, { compact: false })}`}</p>
+                <p className="num mt-2 font-display text-[1.9rem] font-bold leading-none text-ink sm:text-[2.3rem]">{money(totalSpent, { compact: false })}<span className="ml-2 inline-block whitespace-nowrap text-lg font-bold text-ink-3">/ {money(totalLimit)}</span></p>
+                <div className="mt-5 h-3 overflow-hidden rounded-full bg-surface-3"><div className={cn('h-full rounded-full transition-colors duration-700', totalPct >= 100 ? 'bg-expense' : totalPct >= 80 ? 'bg-warn' : 'bg-brand')} style={{ width: `${Math.min(100, totalPct)}%` }} /></div>
+                <p className="mt-2.5 text-[13px] text-ink-2">{formatPercent(totalPct)} del total presupuestado{totalLimit - totalSpent >= 0 ? `, quedan ${money(totalLimit - totalSpent, { compact: false })}` : `, excedido por ${money(totalSpent - totalLimit, { compact: false })}`}</p>
               </div>
               <div className="grid grid-cols-3 divide-x divide-line border-t border-line lg:border-l lg:border-t-0">
                 {[
@@ -133,7 +133,7 @@ export default function BudgetsPage() {
                   { k: 'Cerca', v: warning, c: warning ? 'text-warn' : 'text-ink', i: <TriangleAlert className="h-4 w-4 text-warn" /> },
                   { k: 'Superados', v: over, c: over ? 'text-expense' : 'text-ink', i: <TriangleAlert className="h-4 w-4 text-expense" /> },
                 ].map((x) => (
-                  <div key={x.k} className="flex flex-col items-center justify-center gap-1 p-4 text-center">{x.i}<p className={cn('num font-display text-3xl font-extrabold', x.c)}>{x.v}</p><p className="text-[12px] font-medium text-ink-2">{x.k}</p></div>
+                  <div key={x.k} className="flex flex-col items-center justify-center gap-1 p-4 text-center">{x.i}<p className={cn('num font-display text-2xl font-bold', x.c)}>{x.v}</p><p className="text-[12px] font-medium text-ink-2">{x.k}</p></div>
                 ))}
               </div>
             </div>
@@ -157,7 +157,7 @@ export default function BudgetsPage() {
               return (
                 <li key={c.id} className="flex flex-wrap items-center gap-3 py-3">
                   <CategoryIcon category={c} size="sm" />
-                  <div className="min-w-0 flex-1 basis-40"><p className="truncate text-[14px] font-semibold text-ink">{c.name}</p><p className="num text-[12.5px] text-ink-2">{avg > 0 ? `Promedio mensual ${money(avg, { compact: false })}` : 'Sin gasto reciente'} · este mes {money(spentByCategory.get(c.id) ?? 0, { compact: false })}</p></div>
+                  <div className="min-w-0 flex-1 basis-40"><p className="truncate text-[14px] font-semibold text-ink">{c.name}</p><p className="num text-[12.5px] text-ink-2">{avg > 0 ? `Promedio mensual ${money(avg, { compact: false })}` : 'Sin gasto reciente'}, este mes {money(spentByCategory.get(c.id) ?? 0, { compact: false })}</p></div>
                   {suggested > 0 && isCurrent && <Button size="sm" variant="soft" onClick={() => void quickCreate(c.id, suggested)}>Sugerido {money(suggested, { compact: false })}</Button>}
                   <Button size="sm" variant="secondary" onClick={() => setModal({ open: true, budget: null, categoryId: c.id, limit: suggested || undefined })}>Definir</Button>
                 </li>

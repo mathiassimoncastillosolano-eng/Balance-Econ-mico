@@ -130,7 +130,7 @@ export function Header() {
         </button>
 
         <nav aria-label="Ruta de navegación" className="flex min-w-0 flex-1 items-center gap-1.5 text-[13px]">
-          <Link to="/dashboard" className="hidden font-display font-bold tracking-[0.12em] text-ink-3 hover:text-ink sm:inline">MONIQ</Link>
+          <Link to="/dashboard" className="hidden font-display font-bold text-ink-3 hover:text-ink sm:inline">MONIQ</Link>
           <ChevronRight className="hidden h-3.5 w-3.5 text-ink-3 sm:block" aria-hidden />
           <span className="truncate font-semibold text-ink" aria-current="page">{current?.label ?? 'Página'}</span>
         </nav>

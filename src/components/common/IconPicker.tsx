@@ -11,7 +11,7 @@ export function IconPicker({ value, onChange, color }: { value: string; onChange
         return (
           <button
             key={key} type="button" role="radio" aria-checked={active} aria-label={key} onClick={() => onChange(key)}
-            className={cn('grid h-10 place-items-center rounded-xl border transition-all', active ? 'border-transparent' : 'border-line text-ink-3 hover:border-line-strong hover:text-ink')}
+            className={cn('grid h-10 place-items-center rounded-xl border transition-colors', active ? 'border-transparent' : 'border-line text-ink-3 hover:border-line-strong hover:text-ink')}
             style={active ? { backgroundColor: `${color}26`, color } : undefined}
           >
             <Icon className="h-[18px] w-[18px]" />

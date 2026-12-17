@@ -30,8 +30,8 @@ export function ReportSummary({ totals, previous, compareLabel, changes }: Props
       ))}
       <div className="p-5 sm:p-6">
         <p className="eyebrow">Tasa de ahorro</p>
-        <p className={cn('num mt-2 font-display text-[1.7rem] font-extrabold leading-none', totals.ahorro >= 20 ? 'text-income' : totals.ahorro < 0 ? 'text-expense' : 'text-ink')}>{totals.ingresos > 0 ? formatPercent(totals.ahorro, 1) : '—'}</p>
-        <div className="mt-3 text-[12px] text-ink-3">Antes: {previous.ingresos > 0 ? formatPercent(previous.ahorro, 1) : '—'}</div>
+        <p className={cn('num mt-2 font-display text-[1.7rem] font-extrabold leading-none', totals.ahorro >= 20 ? 'text-income' : totals.ahorro < 0 ? 'text-expense' : 'text-ink')}>{totals.ingresos > 0 ? formatPercent(totals.ahorro, 1) : 'Sin dato'}</p>
+        <div className="mt-3 text-[12px] text-ink-3">Antes: {previous.ingresos > 0 ? formatPercent(previous.ahorro, 1) : 'Sin dato'}</div>
       </div>
     </section>
   )

@@ -62,7 +62,7 @@ function ProfileForm() {
   return (
     <form onSubmit={(e) => void submit(e)} className="space-y-4" noValidate>
       <div className="mb-2 flex items-center gap-4">
-        <span className="grid h-16 w-16 place-items-center rounded-2xl bg-gradient-to-br from-brand to-[#7DB4FF] font-display text-xl font-extrabold text-white">{initials(user?.name ?? '?')}</span>
+        <span className="grid h-16 w-16 place-items-center rounded-2xl bg-brand-soft font-display text-xl font-bold text-brand-ink">{initials(user?.name ?? '?')}</span>
         <div><p className="text-base font-bold text-ink">{user?.name}</p><p className="text-[13px] text-ink-2">{user?.email}</p></div>
       </div>
       <div className="grid gap-4 2xl:grid-cols-2">
@@ -121,8 +121,8 @@ export default function SettingsPage() {
             {THEMES.map(({ value, label, icon: Icon }) => {
               const active = settings.theme === value
               return (
-                <button key={value} role="radio" aria-checked={active} onClick={() => update({ theme: value })} className={cn('group rounded-2xl border p-2.5 text-left transition-all', active ? 'border-brand ring-4 ring-brand/15' : 'border-line hover:border-line-strong')}>
-                  <div className={cn('mb-2.5 flex h-16 items-end gap-1.5 overflow-hidden rounded-xl p-2', value === 'dark' ? 'bg-[#131417]' : value === 'light' ? 'bg-[#EDEAE2]' : 'bg-gradient-to-r from-[#EDEAE2] to-[#131417]')}>
+                <button key={value} role="radio" aria-checked={active} onClick={() => update({ theme: value })} className={cn('group rounded-2xl border p-2.5 text-left transition-colors', active ? 'border-brand ring-4 ring-brand/15' : 'border-line hover:border-line-strong')}>
+                  <div className={cn('mb-2.5 flex h-16 items-end gap-1.5 overflow-hidden rounded-xl p-2', value === 'dark' ? 'dark bg-canvas' : value === 'light' ? 'theme-light bg-canvas' : 'theme-light bg-canvas [mask-image:linear-gradient(90deg,black_50%,transparent)]')}>
                     <span className="h-5 w-2.5 rounded-sm bg-brand" /><span className="h-8 w-2.5 rounded-sm bg-income" /><span className="h-3 w-2.5 rounded-sm bg-expense" />
                   </div>
                   <span className="flex items-center gap-1.5 px-1 text-[13px] font-semibold text-ink"><Icon className="h-3.5 w-3.5" />{label}</span>
@@ -155,7 +155,7 @@ export default function SettingsPage() {
             <Field label="Moneda" htmlFor="st-cur" hint={`Vista previa: ${formatMoney(12450.5, settings.currency)}`}>
               <SelectMenu<CurrencyCode>
                 id="st-cur" value={settings.currency} onChange={(currency) => update({ currency })}
-                options={(Object.entries(CURRENCIES) as [CurrencyCode, (typeof CURRENCIES)[CurrencyCode]][]).map(([code, c]) => ({ value: code, label: `${c.symbol} · ${c.label}` }))}
+                options={(Object.entries(CURRENCIES) as [CurrencyCode, (typeof CURRENCIES)[CurrencyCode]][]).map(([code, c]) => ({ value: code, label: `${c.symbol} ${c.label}` }))}
               />
             </Field>
             <Field label="Periodo predeterminado" htmlFor="st-per" hint="Se aplica al abrir la aplicación.">

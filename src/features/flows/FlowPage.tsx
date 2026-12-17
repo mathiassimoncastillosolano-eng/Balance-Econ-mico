@@ -74,13 +74,13 @@ export default function FlowPage({ type }: { type: MovementType }) {
           <section className="panel overflow-hidden">
             <div className="grid xl:grid-cols-[minmax(0,1fr)_minmax(0,1.5fr)]">
               <div className="border-b border-line p-5 sm:p-7 xl:border-b-0 xl:border-r">
-                <p className="eyebrow">Total del periodo · {periodLabel(stats.range)}</p>
-                <p className={cn('num mt-2 break-words font-display text-[2.5rem] font-extrabold leading-none sm:text-[3rem]', copy.accent)}>{money(total, { compact: false })}</p>
+                <p className="eyebrow">Total del periodo: {periodLabel(stats.range)}</p>
+                <p className={cn('num mt-2 break-words font-display text-[2rem] font-bold leading-none sm:text-[2.4rem]', copy.accent)}>{money(total, { compact: false })}</p>
                 <div className="mt-3 flex items-center gap-2"><VariationChip value={change} inverse={type === 'EGRESO'} /><span className="text-[12.5px] text-ink-3">frente al periodo anterior</span></div>
               </div>
               <div className="grid divide-y divide-line px-4 sm:grid-cols-3 sm:divide-x sm:divide-y-0 sm:px-2 sm:py-7">
                 <Stat icon={CalendarDays} label="Promedio diario" value={money(info.dailyAverage, { compact: false })} sub="durante el periodo" />
-                <Stat icon={Trophy} label={type === 'INGRESO' ? 'Mayor ingreso' : 'Mayor gasto'} value={info.largest ? money(info.largest.amount, { compact: false }) : '—'} sub={info.largest?.concept.name} />
+                <Stat icon={Trophy} label={type === 'INGRESO' ? 'Mayor ingreso' : 'Mayor gasto'} value={info.largest ? money(info.largest.amount, { compact: false }) : 'Sin dato'} sub={info.largest?.concept.name} />
                 <Stat icon={Repeat} label="Frecuencia" value={`${info.frequency} mov.`} sub={info.busiestDay ? `Pico: ${formatDate(info.busiestDay.date, 'd MMM')}` : undefined} />
               </div>
             </div>
@@ -91,7 +91,7 @@ export default function FlowPage({ type }: { type: MovementType }) {
             <section className="panel flex flex-col p-5 sm:p-6">
               <h2 className="text-lg font-bold">Evolución de {copy.title.toLowerCase()}</h2>
               <p className="mb-4 text-[13px] text-ink-2">Importe acumulado por intervalo</p>
-              <ChartFill min={300}><SingleFlowBars data={stats.series} kind={kind} height="100%" /></ChartFill>
+              <ChartFill min={250}><SingleFlowBars data={stats.series} kind={kind} height="100%" /></ChartFill>
             </section>
 
             <section className="panel p-5 sm:p-6">
@@ -112,7 +112,7 @@ export default function FlowPage({ type }: { type: MovementType }) {
             <section className="panel p-5 sm:p-6">
               <h2 className="text-lg font-bold">{type === 'INGRESO' ? 'Fuentes de ingreso' : 'Por categoría'}</h2>
               <p className="mb-4 text-[13px] text-ink-2">Participación sobre el total</p>
-              <DonutChart size={176} centerLabel="Total" centerValue={total} data={byCategory.map((c) => ({ name: c.category.name, value: c.total, color: c.category.color }))} />
+              <DonutChart size={160} centerLabel="Total" centerValue={total} data={byCategory.map((c) => ({ name: c.category.name, value: c.total, color: c.category.color }))} />
               <ul className="mt-5 space-y-4">
                 {byCategory.slice(0, 5).map((c) => {
                   const b = budgetByCategory.get(c.category.id)
@@ -129,7 +129,7 @@ export default function FlowPage({ type }: { type: MovementType }) {
                       </div>
                       {type === 'EGRESO' && b && b.state !== 'ok' && (
                         <p className={cn('mt-1 pl-10 text-[11.5px] font-semibold', b.state === 'over' ? 'text-expense' : 'text-warn')}>
-                          {b.state === 'over' ? 'Superó su presupuesto mensual' : 'Cerca del límite'} ({Math.round(b.percent)}%) · <Link to="/presupuestos" className="underline">ver</Link>
+                          {b.state === 'over' ? 'Superó su presupuesto mensual' : 'Cerca del límite'} ({Math.round(b.percent)}%). <Link to="/presupuestos" className="underline">ver</Link>
                         </p>
                       )}
                     </li>

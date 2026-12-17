@@ -259,7 +259,7 @@ export default function HistoryPage() {
             {/* Tabla (≥ md) */}
             <div className="scroll-x hidden md:block">
               <table className="w-full min-w-[820px] text-left text-[13.5px]">
-                <thead className="border-b border-line text-[12px] uppercase tracking-wider text-ink-3">
+                <thead className="border-b border-line text-[12px] text-ink-3">
                   <tr>
                     <SortHeader label="Fecha" k="date" filters={filters} onSort={onSort} />
                     <SortHeader label="Concepto" k="concept" filters={filters} onSort={onSort} />
@@ -280,7 +280,7 @@ export default function HistoryPage() {
                             <CategoryIcon category={t.category} size="sm" />
                             <span className="min-w-0">
                               <span className="block truncate font-semibold text-ink">{t.concept.name}</span>
-                              <span className="block truncate text-[12.5px] text-ink-2">{t.category.name}{t.note ? ` · ${t.note}` : ''}</span>
+                              <span className="block truncate text-[12.5px] text-ink-2">{t.category.name}{t.note ? `, ${t.note}` : ''}</span>
                             </span>
                           </button>
                         </td>
@@ -303,7 +303,7 @@ export default function HistoryPage() {
                     <CategoryIcon category={t.category} size="md" />
                     <span className="min-w-0 flex-1">
                       <span className="block truncate text-[14.5px] font-semibold text-ink">{t.concept.name}</span>
-                      <span className="block truncate text-[12.5px] text-ink-2">{t.category.name} · {formatShortDate(t.date)}</span>
+                      <span className="block truncate text-[12.5px] text-ink-2">{t.category.name}, {formatShortDate(t.date)}</span>
                     </span>
                     <Amount value={t.amount} type={t.type} className="text-[14.5px]" />
                   </button>
@@ -316,7 +316,7 @@ export default function HistoryPage() {
             </ul>
 
             <div className="flex items-center justify-between gap-3 border-t border-line px-4 py-3 text-[13px] text-ink-2 sm:px-5">
-              <span className="num">{(current - 1) * PAGE_SIZE + 1}–{Math.min(current * PAGE_SIZE, filtered.length)} de {filtered.length}</span>
+              <span className="num">{(current - 1) * PAGE_SIZE + 1} a {Math.min(current * PAGE_SIZE, filtered.length)} de {filtered.length}</span>
               <div className="flex items-center gap-2">
                 <Button size="sm" variant="secondary" disabled={current <= 1} onClick={() => setPage(current - 1)}>Anterior</Button>
                 <span className="num min-w-[56px] text-center font-semibold text-ink">{current} / {pages}</span>

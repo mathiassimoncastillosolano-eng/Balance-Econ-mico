@@ -173,7 +173,7 @@ export default function CategoriesPage() {
                 <li key={c.id} className={cn('flex flex-wrap items-center gap-x-4 gap-y-2 px-5 py-3.5 sm:px-6', c.status === 'INACTIVO' && 'opacity-60')}>
                   <div className="min-w-0 flex-1 basis-40">
                     <p className="truncate text-[14px] font-semibold text-ink">{c.name}</p>
-                    <p className="num text-[12.5px] text-ink-2">{c.baseAmount > 0 ? `Habitual ${money(c.baseAmount, { compact: false })}` : 'Sin importe habitual'} · {cs ? pluralize(cs.count, 'uso', 'usos') : 'Sin usos'}</p>
+                    <p className="num text-[12.5px] text-ink-2">{c.baseAmount > 0 ? `Habitual ${money(c.baseAmount, { compact: false })}` : 'Sin importe habitual'}, {cs ? pluralize(cs.count, 'uso', 'usos') : 'Sin usos'}</p>
                   </div>
                   {cs && <span className="num text-[13.5px] font-semibold text-ink">{money(cs.total)}</span>}
                   <Switch checked={c.status === 'ACTIVO'} onChange={(on) => void toggleConcept(c, on)} label={`Concepto ${c.name} activo`} />

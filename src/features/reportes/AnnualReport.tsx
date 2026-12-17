@@ -84,11 +84,11 @@ export function AnnualReport() {
           <section className="panel overflow-hidden">
             <div className="flex flex-wrap items-center justify-between gap-3 p-5 pb-3 sm:px-6">
               <div><h2 className="text-lg font-bold">Resumen mes a mes</h2><p className="text-[13px] text-ink-2">Comparación entre periodos consecutivos</p></div>
-              {r.best && r.priciest && <p className="text-[12.5px] text-ink-2">Mejor mes: <strong className="text-income">{r.best.name}</strong> · Mayor gasto: <strong className="text-expense">{r.priciest.name}</strong></p>}
+              {r.best && r.priciest && <p className="text-[12.5px] text-ink-2">Mejor mes: <strong className="text-income">{r.best.name}</strong>. Mayor gasto: <strong className="text-expense">{r.priciest.name}</strong></p>}
             </div>
             <div className="scroll-x">
               <table className="w-full min-w-[680px] text-left text-[13.5px]">
-                <thead className="border-y border-line text-[12px] uppercase tracking-wider text-ink-3"><tr><th className="px-5 py-2.5 font-semibold sm:px-6">Mes</th><th className="px-3 py-2.5 text-right font-semibold">Ingresos</th><th className="px-3 py-2.5 text-right font-semibold">Egresos</th><th className="px-3 py-2.5 text-right font-semibold">Neto</th><th className="px-3 py-2.5 text-right font-semibold">Ahorro</th><th className="px-5 py-2.5 text-right font-semibold sm:px-6">Egresos vs. mes previo</th></tr></thead>
+                <thead className="border-y border-line text-[12px] text-ink-3"><tr><th className="px-5 py-2.5 font-semibold sm:px-6">Mes</th><th className="px-3 py-2.5 text-right font-semibold">Ingresos</th><th className="px-3 py-2.5 text-right font-semibold">Egresos</th><th className="px-3 py-2.5 text-right font-semibold">Neto</th><th className="px-3 py-2.5 text-right font-semibold">Ahorro</th><th className="px-5 py-2.5 text-right font-semibold sm:px-6">Egresos vs. mes previo</th></tr></thead>
                 <tbody className="divide-y divide-line">
                   {r.rows.map((x) => (
                     <tr key={x.key} className={cn(x.key === r.best?.key && 'bg-income-soft/40')}>
@@ -96,8 +96,8 @@ export function AnnualReport() {
                       <td className="num px-3 py-3 text-right text-income">{money(x.ingresos, { compact: false })}</td>
                       <td className="num px-3 py-3 text-right text-expense">{money(x.egresos, { compact: false })}</td>
                       <td className={cn('num px-3 py-3 text-right font-semibold', x.neto >= 0 ? 'text-ink' : 'text-expense')}>{money(x.neto, { compact: false, signed: true })}</td>
-                      <td className="num px-3 py-3 text-right text-ink-2">{x.ingresos > 0 ? formatPercent(x.ahorro) : '—'}</td>
-                      <td className="px-5 py-3 text-right sm:px-6">{x.egresosVar === null && x.egresos === 0 ? <span className="text-ink-3">—</span> : <VariationChip value={x.egresosVar} inverse />}</td>
+                      <td className="num px-3 py-3 text-right text-ink-2">{x.ingresos > 0 ? formatPercent(x.ahorro) : 'Sin dato'}</td>
+                      <td className="px-5 py-3 text-right sm:px-6">{x.egresosVar === null && x.egresos === 0 ? <span className="text-ink-3">Sin dato</span> : <VariationChip value={x.egresosVar} inverse />}</td>
                     </tr>
                   ))}
                 </tbody>

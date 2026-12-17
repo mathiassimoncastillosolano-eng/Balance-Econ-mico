@@ -40,7 +40,7 @@ export function buildInsights(stats: PeriodStats, budgets: BudgetStatus[], money
     out.push({
       id: 'budgets', tone: over ? 'negative' : 'warning',
       title: over ? `${over} presupuesto${over === 1 ? '' : 's'} superado${over === 1 ? '' : 's'}` : `${risky.length} presupuesto${risky.length === 1 ? '' : 's'} cerca del límite`,
-      body: risky.slice(0, 2).map((b) => `${b.category.name} (${Math.round(b.percent)}%)`).join(' · '),
+      body: risky.slice(0, 2).map((b) => `${b.category.name} (${Math.round(b.percent)}%)`).join(', '),
     })
   }
   return out.slice(0, 4)

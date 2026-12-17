@@ -72,13 +72,13 @@ export function MonthlyReport() {
             <section className="panel p-5 sm:p-6">
               <h2 className="text-lg font-bold">Distribución de gastos</h2>
               <p className="mb-4 text-[13px] text-ink-2">Participación por categoría</p>
-              {r.expense.length === 0 ? <p className="rounded-xl bg-surface-2 p-4 text-center text-[13px] text-ink-2">Sin egresos este mes.</p> : <DonutChart size={200} centerLabel="Egresos" centerValue={r.totals.egresos} data={r.expense.map((c) => ({ name: c.category.name, value: c.total, color: c.category.color }))} />}
+              {r.expense.length === 0 ? <p className="rounded-xl bg-surface-2 p-4 text-center text-[13px] text-ink-2">Sin egresos este mes.</p> : <DonutChart size={168} centerLabel="Egresos" centerValue={r.totals.egresos} data={r.expense.map((c) => ({ name: c.category.name, value: c.total, color: c.category.color }))} />}
             </section>
             <section className="panel overflow-hidden">
               <div className="p-5 pb-3 sm:px-6"><h2 className="text-lg font-bold">Categorías principales</h2><p className="text-[13px] text-ink-2">Gasto del mes frente a su presupuesto</p></div>
               <div className="scroll-x">
                 <table className="w-full min-w-[520px] text-left text-[13.5px]">
-                  <thead className="border-y border-line text-[12px] uppercase tracking-wider text-ink-3"><tr><th className="px-5 py-2.5 font-semibold sm:px-6">Categoría</th><th className="px-3 py-2.5 text-right font-semibold">Gasto</th><th className="px-3 py-2.5 text-right font-semibold">%</th><th className="px-5 py-2.5 text-right font-semibold sm:px-6">Presupuesto</th></tr></thead>
+                  <thead className="border-y border-line text-[12px] text-ink-3"><tr><th className="px-5 py-2.5 font-semibold sm:px-6">Categoría</th><th className="px-3 py-2.5 text-right font-semibold">Gasto</th><th className="px-3 py-2.5 text-right font-semibold">%</th><th className="px-5 py-2.5 text-right font-semibold sm:px-6">Presupuesto</th></tr></thead>
                   <tbody className="divide-y divide-line">
                     {r.expense.map((c) => {
                       const b = r.budgets.get(c.category.id)
@@ -87,7 +87,7 @@ export function MonthlyReport() {
                           <td className="px-5 py-3 sm:px-6"><span className="flex items-center gap-3"><CategoryIcon category={c.category} size="xs" /><span className="font-semibold text-ink">{c.category.name}</span></span></td>
                           <td className="num px-3 py-3 text-right font-semibold text-ink">{money(c.total, { compact: false })}</td>
                           <td className="num px-3 py-3 text-right text-ink-2">{formatPercent(c.share)}</td>
-                          <td className="num px-5 py-3 text-right sm:px-6">{b ? <span className={b.state === 'over' ? 'font-bold text-expense' : b.state === 'warning' ? 'font-bold text-warn' : 'text-ink-2'}>{Math.round(b.percent)}%</span> : <span className="text-ink-3">—</span>}</td>
+                          <td className="num px-5 py-3 text-right sm:px-6">{b ? <span className={b.state === 'over' ? 'font-bold text-expense' : b.state === 'warning' ? 'font-bold text-warn' : 'text-ink-2'}>{Math.round(b.percent)}%</span> : <span className="text-ink-3">Sin dato</span>}</td>
                         </tr>
                       )
                     })}
@@ -103,7 +103,7 @@ export function MonthlyReport() {
               {r.concepts.map((c) => (
                 <li key={c.concept.id} className="flex items-center gap-3 border-line py-3 md:border-b">
                   <CategoryIcon category={c.category} size="sm" />
-                  <div className="min-w-0 flex-1"><p className="truncate text-[13.5px] font-semibold text-ink">{c.concept.name}</p><p className="text-[12px] text-ink-2">{c.category.name} · {c.count} mov.</p></div>
+                  <div className="min-w-0 flex-1"><p className="truncate text-[13.5px] font-semibold text-ink">{c.concept.name}</p><p className="text-[12px] text-ink-2">{c.category.name}, {c.count} mov.</p></div>
                   <span className="num text-[13.5px] font-semibold text-ink">{money(c.total, { compact: false })}</span>
                 </li>
               ))}
