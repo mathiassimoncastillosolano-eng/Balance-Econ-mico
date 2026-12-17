@@ -11,6 +11,8 @@ interface DataState {
   userId: string | null
   data: UserData
   loaded: boolean
+  /** Operaciones en curso (guardar, eliminar, recargar); alimenta la barra de progreso superior. */
+  busy: number
   load: (userId: string) => Promise<void>
   clear: () => void
   refresh: () => Promise<void>
@@ -44,21 +46,27 @@ export const useDataStore = create<DataState>((set, get) => {
   /** Ejecuta una mutación en la capa de servicios y re-sincroniza el estado con la fuente de verdad. */
   async function mutate<T>(fn: (userId: string) => Promise<T>): Promise<T> {
     const userId = requireUser(get().userId)
-    const result = await fn(userId)
-    set({ data: await services.data.load(userId) })
-    return result
+    set((s) => ({ busy: s.busy + 1 }))
+    try {
+      const result = await fn(userId)
+      set({ data: await services.data.load(userId) })
+      return result
+    } finally {
+      set((s) => ({ busy: Math.max(0, s.busy - 1) }))
+    }
   }
 
   return {
     userId: null,
     data: emptyData,
     loaded: false,
+    busy: 0,
 
     load: async (userId) => {
       const data = await services.data.load(userId)
       set({ userId, data, loaded: true })
     },
-    clear: () => set({ userId: null, data: emptyData, loaded: false }),
+    clear: () => set({ userId: null, data: emptyData, loaded: false, busy: 0 }),
     refresh: async () => {
       const userId = requireUser(get().userId)
       set({ data: await services.data.load(userId) })
