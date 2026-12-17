@@ -43,10 +43,15 @@ export default {
       keyframes: {
         'fade-in': { from: { opacity: '0' }, to: { opacity: '1' } },
         'rise-in': { from: { opacity: '0', transform: 'translateY(8px)' }, to: { opacity: '1', transform: 'translateY(0)' } },
+        float: { '0%,100%': { transform: 'translateY(0)' }, '50%': { transform: 'translateY(-8px)' } },
+        'progress-run': { '0%': { transform: 'translateX(-100%)' }, '100%': { transform: 'translateX(260%)' } },
         shimmer: { '100%': { transform: 'translateX(100%)' } },
       },
       animation: {
         'fade-in': 'fade-in .25s ease-out both',
+        float: 'float 6s ease-in-out infinite',
+        'float-slow': 'float 8s ease-in-out 1s infinite',
+        'progress-run': 'progress-run 1.1s ease-in-out infinite',
         'rise-in': 'rise-in .4s cubic-bezier(.2,.8,.2,1) both',
       },
     },
