@@ -109,6 +109,7 @@ export function Sparkline({ data, color = '#7DB4FF', height = 64 }: { data: { v:
             <stop offset="0%" stopColor={color} stopOpacity={0.45} /><stop offset="100%" stopColor={color} stopOpacity={0} />
           </linearGradient>
         </defs>
+        <YAxis hide domain={["dataMin", "dataMax"]} />
         <Area type="monotone" dataKey="v" stroke={color} strokeWidth={2} fill={`url(#sp-${id})`} isAnimationActive />
       </AreaChart>
     </ResponsiveContainer>
