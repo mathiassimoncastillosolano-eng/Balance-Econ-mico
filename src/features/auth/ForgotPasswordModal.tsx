@@ -16,7 +16,7 @@ const resetSchema = z.object({ code: z.string().trim().regex(/^\d{6}$/, 'El cód
 
 interface Props { open: boolean; onOpenChange: (open: boolean) => void; defaultEmail?: string; onDone: (email: string) => void }
 
-/** Recuperación de contraseña simulada en dos pasos. El código se muestra en pantalla porque no hay envío de correos. */
+/** Recuperación de contraseña en dos pasos. Solo en desarrollo el backend devuelve el código para mostrarlo en pantalla. */
 export function ForgotPasswordModal({ open, onOpenChange, defaultEmail = '', onDone }: Props) {
   const [step, setStep] = useState<'email' | 'reset'>('email')
   const [email, setEmail] = useState('')
@@ -70,12 +70,18 @@ export function ForgotPasswordModal({ open, onOpenChange, defaultEmail = '', onD
         </form>
       ) : (
         <form onSubmit={(e) => void resetPassword(e)} className="space-y-4 pt-2" noValidate>
-          <div className="flex gap-3 rounded-xl bg-warn-soft p-3.5">
-            <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-warn" />
-            <p className="text-[12.5px] leading-snug text-ink-2">
-              <strong className="text-ink">Simulación:</strong> como no hay servidor de correo, tu código es <span className="num rounded bg-surface px-1.5 py-0.5 font-bold text-ink">{demoCode}</span>.
+          {demoCode ? (
+            <div className="flex gap-3 rounded-xl bg-warn-soft p-3.5">
+              <ShieldAlert className="mt-0.5 h-5 w-5 shrink-0 text-warn" />
+              <p className="text-[12.5px] leading-snug text-ink-2">
+                <strong className="text-ink">Modo desarrollo:</strong> tu código es <span className="num rounded bg-surface px-1.5 py-0.5 font-bold text-ink">{demoCode}</span>.
+              </p>
+            </div>
+          ) : (
+            <p className="rounded-xl bg-brand-soft p-3.5 text-[12.5px] leading-snug text-ink-2">
+              Si el correo está registrado, recibirás un código de 6 dígitos en unos instantes. Caduca en 15 minutos.
             </p>
-          </div>
+          )}
           <Field label="Código de verificación" htmlFor="fp-code" error={resetForm.formState.errors.code?.message}>
             <Input id="fp-code" inputMode="numeric" maxLength={6} autoComplete="one-time-code" invalid={!!resetForm.formState.errors.code} {...resetForm.register('code')} />
           </Field>
