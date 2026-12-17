@@ -59,6 +59,12 @@ create table if not exists public.users (
   updated_at     timestamptz not null default now()
 );
 create unique index if not exists users_email_key on public.users (email);
+
+-- Acceso con Google: la contraseña pasa a ser opcional y se guarda el identificador estable de Google (sub).
+alter table public.users alter column password_hash drop not null;
+alter table public.users add column if not exists google_sub text;
+alter table public.users add column if not exists avatar_url text;
+create unique index if not exists users_google_sub_key on public.users (google_sub) where google_sub is not null;
 drop trigger if exists trg_users_updated on public.users;
 create trigger trg_users_updated before update on public.users
   for each row execute function public.set_updated_at();
