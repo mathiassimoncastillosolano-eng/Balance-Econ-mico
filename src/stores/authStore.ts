@@ -3,6 +3,7 @@ import { services } from '@/services'
 import type { LoginInput, RegisterInput } from '@/services/types'
 import type { User } from '@/types/domain'
 import { useDataStore } from './dataStore'
+import { useSettingsStore } from './settingsStore'
 
 interface AuthState {
   user: User | null
@@ -19,6 +20,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   restore: async () => {
     const user = await services.auth.restoreSession()
     if (user) await useDataStore.getState().load(user.id)
+    void useSettingsStore.getState().pull()
     set({ user })
     return user
   },
@@ -26,6 +28,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   login: async (input) => {
     const user = await services.auth.login(input)
     await useDataStore.getState().load(user.id)
+    void useSettingsStore.getState().pull()
     set({ user })
     return user
   },
@@ -33,6 +36,7 @@ export const useAuthStore = create<AuthState>((set, get) => ({
   register: async (input) => {
     const user = await services.auth.register(input)
     await useDataStore.getState().load(user.id)
+    void useSettingsStore.getState().pull()
     set({ user })
     return user
   },
