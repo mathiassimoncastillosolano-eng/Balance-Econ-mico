@@ -42,7 +42,7 @@ export function LegendDots({ balance }: { balance?: boolean }) {
     <div className="flex flex-wrap items-center gap-x-4 gap-y-1 text-[12.5px] font-medium text-ink-2">
       <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-income" />Ingresos</span>
       <span className="flex items-center gap-2"><span className="h-2.5 w-2.5 rounded-full bg-expense" />Egresos</span>
-      {balance && <span className="flex items-center gap-2"><span className="h-0.5 w-4 rounded bg-brand" />Saldo acumulado</span>}
+      {balance && <span className="flex items-center gap-2"><span className="h-0.5 w-4 rounded bg-ink" />Saldo acumulado</span>}
     </div>
   )
 }

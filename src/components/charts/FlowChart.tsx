@@ -81,16 +81,17 @@ export function SingleFlowBars({ data, kind, height = 280 }: Common & { kind: 'i
   const nonZero = values.filter((v) => v > 0)
   const avg = nonZero.length ? nonZero.reduce((a, b) => a + b, 0) / nonZero.length : 0
   const dense = data.length > 20
+  const showAvg = nonZero.length > 2 && !(typeof height === 'number' && height < 240)
 
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <BarChart data={data} margin={{ top: 26, right: nonZero.length > 2 ? 78 : 12, left: 0, bottom: 0 }} barCategoryGap={dense ? '18%' : '30%'}>
+      <BarChart data={data} margin={{ top: 26, right: showAvg ? 78 : 12, left: 0, bottom: 0 }} barCategoryGap={dense ? '18%' : '30%'}>
         <Defs id={id} items={[{ key: 'bar', color, from: 1, to: 0.5 }, { key: 'dim', color, from: 0.62, to: 0.3 }]} />
         {grid(t)}
         <XAxis dataKey="label" tickLine={false} axisLine={false} tick={tick(t)} interval="preserveStartEnd" minTickGap={dense ? 18 : 10} dy={8} />
         <YAxis tickLine={false} axisLine={false} width={AXIS_W} tick={tick(t)} tickFormatter={axisMoney} tickCount={5} domain={[0, 'auto']} />
         <Tooltip cursor={{ fill: t.ink, fillOpacity: 0.05, radius: 8 }} content={<ChartTooltip labels={LABELS} />} />
-        {nonZero.length > 2 && (
+        {showAvg && (
           <ReferenceLine
             y={avg} stroke={t.axis} strokeDasharray="5 5" strokeOpacity={0.7}
             label={{ value: `Prom. ${axisMoney(avg)}`, position: 'right', fill: t.axis, fontSize: 11 }}
@@ -117,15 +118,16 @@ export function GroupedBars({ data, height = 300, showBalance = true }: Common &
   const id = useId().replace(/:/g, '')
   return (
     <ResponsiveContainer width="100%" height={height}>
-      <ComposedChart data={data} margin={{ top: 14, right: 12, left: 0, bottom: 0 }} barGap={3} barCategoryGap="26%">
+      <ComposedChart data={data} margin={{ top: 14, right: showBalance ? 0 : 12, left: 0, bottom: 0 }} barGap={3} barCategoryGap="26%">
         <Defs id={id} items={[{ key: 'in', color: t.income, from: 1, to: 0.5 }, { key: 'ex', color: t.expense, from: 1, to: 0.5 }]} />
         {grid(t)}
         <XAxis dataKey="label" tickLine={false} axisLine={false} tick={tick(t)} interval="preserveStartEnd" minTickGap={16} dy={8} />
-        <YAxis tickLine={false} axisLine={false} width={AXIS_W} tick={tick(t)} tickFormatter={axisMoney} tickCount={5} />
+        <YAxis yAxisId="flow" tickLine={false} axisLine={false} width={AXIS_W} tick={tick(t)} tickFormatter={axisMoney} tickCount={5} />
+        {showBalance && <YAxis yAxisId="bal" orientation="right" tickLine={false} axisLine={false} width={AXIS_W} tick={{ ...tick(t), fill: t.axis }} tickFormatter={axisMoney} tickCount={5} domain={['auto', 'auto']} />}
         <Tooltip cursor={{ fill: t.ink, fillOpacity: 0.05, radius: 8 }} content={<ChartTooltip labels={LABELS} />} />
-        <Bar dataKey="ingresos" fill={`url(#in-${id})`} radius={[7, 7, 3, 3]} maxBarSize={26} animationDuration={700} />
-        <Bar dataKey="egresos" fill={`url(#ex-${id})`} radius={[7, 7, 3, 3]} maxBarSize={26} animationDuration={700} />
-        {showBalance && <Line type="monotone" dataKey="acumulado" stroke={t.brand} strokeWidth={2.6} dot={{ r: 3, fill: t.surface, stroke: t.brand, strokeWidth: 2 }} activeDot={{ r: 5.5, stroke: t.surface, strokeWidth: 2.5 }} />}
+        <Bar yAxisId="flow" dataKey="ingresos" fill={`url(#in-${id})`} radius={[7, 7, 3, 3]} maxBarSize={26} animationDuration={700} />
+        <Bar yAxisId="flow" dataKey="egresos" fill={`url(#ex-${id})`} radius={[7, 7, 3, 3]} maxBarSize={26} animationDuration={700} />
+        {showBalance && <Line yAxisId="bal" type="monotone" dataKey="acumulado" stroke={t.ink} strokeWidth={2.2} strokeDasharray="1 0" dot={data.length > 16 ? false : { r: 3, fill: t.surface, stroke: t.ink, strokeWidth: 2 }} activeDot={{ r: 5.5, stroke: t.surface, strokeWidth: 2.5 }} />}
       </ComposedChart>
     </ResponsiveContainer>
   )
