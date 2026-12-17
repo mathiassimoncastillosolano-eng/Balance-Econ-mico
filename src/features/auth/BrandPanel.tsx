@@ -24,8 +24,8 @@ function Ring({ reduce }: { reduce: boolean }) {
         const el = (
           <motion.circle
             key={i} cx="50" cy="50" r={r} fill="none" stroke={p.color} strokeWidth="9" strokeLinecap="round"
-            strokeDasharray={`${len} ${c}`} strokeDashoffset={-offset}
-            initial={reduce ? false : { pathLength: 0, opacity: 0 }} animate={{ pathLength: 1, opacity: 1 }}
+            strokeDashoffset={-offset}
+            initial={reduce ? false : { strokeDasharray: `0 ${c}` }} animate={{ strokeDasharray: `${len} ${c}` }}
             transition={{ delay: 0.5 + i * 0.18, duration: 0.9, ease: EASE }}
           />
         )
