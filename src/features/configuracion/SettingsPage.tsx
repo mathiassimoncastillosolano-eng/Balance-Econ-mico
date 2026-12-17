@@ -122,7 +122,7 @@ export default function SettingsPage() {
               const active = settings.theme === value
               return (
                 <button key={value} role="radio" aria-checked={active} onClick={() => update({ theme: value })} className={cn('group rounded-2xl border p-2.5 text-left transition-all', active ? 'border-brand ring-4 ring-brand/15' : 'border-line hover:border-line-strong')}>
-                  <div className={cn('mb-2.5 flex h-16 items-end gap-1.5 overflow-hidden rounded-xl p-2', value === 'dark' ? 'bg-[#1A1916]' : value === 'light' ? 'bg-[#EDEAE2]' : 'bg-gradient-to-r from-[#EDEAE2] to-[#1A1916]')}>
+                  <div className={cn('mb-2.5 flex h-16 items-end gap-1.5 overflow-hidden rounded-xl p-2', value === 'dark' ? 'bg-[#131417]' : value === 'light' ? 'bg-[#EDEAE2]' : 'bg-gradient-to-r from-[#EDEAE2] to-[#131417]')}>
                     <span className="h-5 w-2.5 rounded-sm bg-brand" /><span className="h-8 w-2.5 rounded-sm bg-income" /><span className="h-3 w-2.5 rounded-sm bg-expense" />
                   </div>
                   <span className="flex items-center gap-1.5 px-1 text-[13px] font-semibold text-ink"><Icon className="h-3.5 w-3.5" />{label}</span>
