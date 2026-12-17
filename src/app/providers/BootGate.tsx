@@ -9,6 +9,14 @@ const alreadyShown = (): boolean => {
   try { return sessionStorage.getItem(APP_CONFIG.splashSessionKey) === '1' } catch { return false }
 }
 
+/** Para sesiones ya iniciadas: si el arranque tarda (p. ej. servidor frío), muestra el loader tras una breve espera. */
+function LateSplash() {
+  const [show, setShow] = useState(false)
+  useEffect(() => { const id = window.setTimeout(() => setShow(true), 450); return () => window.clearTimeout(id) }, [])
+  if (!show) return <div className="min-h-screen bg-canvas" aria-hidden />
+  return <SplashScreen durationMs={1} ready={false} onReveal={() => undefined} onExited={() => undefined} />
+}
+
 /**
  * Controla el arranque: muestra el loader (mínimo 3000 ms) una vez por sesión de navegación y
  * monta la aplicación únicamente cuando la animación terminó, para que nunca se vea una pantalla
@@ -34,7 +42,7 @@ export function BootGate({ children }: { children: ReactNode }) {
   }, [])
   const onExited = useCallback(() => setPhase('done'), [])
 
-  if (skipSplash) return initialized ? <>{children}</> : <div className="min-h-screen bg-canvas" aria-hidden />
+  if (skipSplash) return initialized ? <>{children}</> : <LateSplash />
 
   return (
     <>

@@ -4,12 +4,13 @@ import { APP_CONFIG } from '@/app/config'
 import { MARK_PATHS } from '@/components/brand/Logo'
 
 const EXIT_MS = 700
+const SKYLINE = [34, 52, 41, 66, 48, 78, 58, 88, 62, 72, 50, 60, 38, 46]
 
 const MESSAGES = [
-  'Preparando tu espacio financiero',
-  'Sincronizando categorías y conceptos',
-  'Calculando balances y tendencias',
-  'Todo listo para decidir mejor',
+  'Preparando tu espacio',
+  'Ordenando tus cuentas',
+  'Calculando tus balances',
+  'Todo listo',
 ]
 
 interface SplashScreenProps {
@@ -62,6 +63,8 @@ export function SplashScreen({ durationMs = APP_CONFIG.minLoaderMs, onExited, on
 
   const message = MESSAGES[Math.min(MESSAGES.length - 1, Math.floor(progress * MESSAGES.length))]
   const pct = Math.round(progress * 100)
+  /** Pasó el tiempo mínimo pero la inicialización sigue en curso: barra indeterminada en vez de un 100 % congelado. */
+  const waiting = elapsedDone && !ready
 
   return (
     <motion.div
@@ -80,6 +83,26 @@ export function SplashScreen({ durationMs = APP_CONFIG.minLoaderMs, onExited, on
           style={{ maskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, black, transparent)', WebkitMaskImage: 'radial-gradient(ellipse 70% 60% at 50% 45%, black, transparent)' }}
         />
       </div>
+
+      {/* Horizonte de barras que crecen suavemente (eco de los gráficos del sistema) */}
+      <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-0 flex h-[38%] items-end justify-center gap-[2.2%] px-[6%]">
+        {SKYLINE.map((h, i) => (
+          <motion.div
+            key={i} className="flex-1 rounded-t-lg"
+            style={{ background: 'linear-gradient(to top, rgb(var(--on-deep) / .0), rgb(var(--on-deep) / .16))', transformOrigin: 'bottom' }}
+            initial={reduce ? false : { scaleY: 0, opacity: 0 }} animate={{ scaleY: 1, opacity: 1, height: `${h}%` }}
+            transition={{ delay: 0.4 + i * 0.06, duration: 1.1, ease: [0.2, 0.8, 0.2, 1] }}
+          />
+        ))}
+      </div>
+      {/* Ondas concéntricas desde el monograma */}
+      {!reduce && [0, 1, 2].map((i) => (
+        <motion.span
+          key={i} aria-hidden className="pointer-events-none absolute left-1/2 top-1/2 -ml-[58px] -mt-[102px] h-[116px] w-[116px] rounded-[32px] border border-on-deep/30"
+          initial={{ opacity: 0, scale: 1 }} animate={{ opacity: [0, 0.5, 0], scale: [1, 2.6] }}
+          transition={{ delay: 1.2 + i * 0.9, duration: 2.8, repeat: Infinity, ease: 'easeOut' }}
+        />
+      ))}
 
       <div className="relative flex flex-col items-center">
         {/* Monograma que se dibuja trazo a trazo */}
@@ -141,15 +164,16 @@ export function SplashScreen({ durationMs = APP_CONFIG.minLoaderMs, onExited, on
 
         {/* Progreso */}
         <div className="mt-14 w-[min(300px,72vw)]">
-          <div className="h-[3px] overflow-hidden rounded-full bg-white/10">
-            <div
-              className="h-full origin-left rounded-full bg-on-deep"
-              style={{ transform: `scaleX(${progress})` }}
-            />
+          <div className="relative h-[3px] overflow-hidden rounded-full bg-white/10">
+            {waiting ? (
+              <div className="h-full w-2/5 animate-progress-run rounded-full bg-on-deep" />
+            ) : (
+              <div className="h-full origin-left rounded-full bg-on-deep" style={{ transform: `scaleX(${progress})` }} />
+            )}
           </div>
           <div className="mt-3 flex items-center justify-between text-[12px] text-white/55">
-            <span key={message} className="animate-fade-in">{message}…</span>
-            <span className="num font-semibold text-white/80">{pct}%</span>
+            <span key={waiting ? 'wait' : message} className="animate-fade-in">{waiting ? 'Un momento más' : message}…</span>
+            {!waiting && <span className="num font-semibold text-white/80">{pct}%</span>}
           </div>
         </div>
       </div>
